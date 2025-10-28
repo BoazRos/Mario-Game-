@@ -51,10 +51,15 @@ data Projectile = CProjectile {
 data DataObject = CDataObject {
     dataObjectLocation :: Point,
     dataObjectPicture :: Picture,
-    dataObjectSpeed :: Vector,
-    dataObjectMass :: Float, -- the speed at which an object falls is based on its mass
+    dataObjectSpeed :: Speed,
+    dataObjectMass :: Mass, -- the speed at which an object falls is based on its mass
     bodyHitBox :: Hitbox
 } deriving (Show)
+
+-- Speed is a point that represents a vector
+type Speed = Point
+
+type Mass = Float
 
 data GroundStatus = Grounded | Afloat --is the object on a platform?
  deriving (Eq, Show)
@@ -95,9 +100,11 @@ type Interval = Float
 interval :: Interval
 interval = 1
 
+{-
 class IsObject a where
  getPosition :: a -> Point
- move :: a -> Vector -> a
+ move :: a -> Point -> a
  applyGravity :: a -> a
  isGrounded :: a -> GroundStatus
  getCollisions :: a -> [a]
+-}

@@ -26,18 +26,33 @@ updateProjectiles = undefined
 updateTime :: Time -> Time
 updateTime = undefined
 
-updateDataObject :: DataObject -> DataObject
-updateDataObject = undefined
+updateDataObject :: DataObject -> GameState -> DataObject
+updateDataObject object@(CDataObject 
+  { dataObjectLocation  = location,
+    dataObjectPicture   = picture,
+    dataObjectSpeed     = speed,
+    dataObjectMass      = mass, 
+    bodyHitBox          = hitbox
+  })
+  gameState
+  = 
+  CDataObject { 
+    dataObjectLocation  = updateLocation object gameState,
+    dataObjectPicture   = picture,
+    dataObjectSpeed     = updateSpeed object gameState,
+    dataObjectMass      = updateMass object gameState, 
+    bodyHitBox          = hitbox
+              }
 
 --helper functions for updateDataObject
-updateLocation :: DataObject -> GameState -> DataObject
---updateLocation DataObject {dataObjectLocation = location, dataObjectSpeed = speed}
-updateLocation = undefined
+updateLocation :: DataObject -> GameState -> Point
+updateLocation CDataObject {dataObjectLocation = location, dataObjectSpeed = speed} gameState
+  = vectorAdd location speed
 
-applyGravity :: DataObject -> GameState -> Point
-applyGravity CDataObject {dataObjectLocation = location, dataObjectSpeed = speed, dataObjectMass = mass} gameState
+applyGravity :: DataObject -> Speed
+applyGravity CDataObject {dataObjectSpeed = speed, dataObjectMass = mass}
   = vectorAdd speed gravityVec
-  where gravityVec = (0, -9.81 * interval)
+  where gravityVec = (0, -9.81 * interval * mass)
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
@@ -45,11 +60,14 @@ vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
 vectorMult  :: Point -> Float -> Point
 vectorMult (x, y) n = (x*n, y*n)
 
-updateSpeed :: DataObject -> GameState -> DataObject
-updateSpeed = undefined
+-- For now, updateSpeed just applies gravity, but it should also change based on player input
+updateSpeed :: DataObject -> GameState -> Speed
+updateSpeed object _ = applyGravity object
 
-updateMass :: DataObject -> GameState -> DataObject
-updateMass = undefined
+-- For now, updateMass just returns the mass
+updateMass :: DataObject -> GameState -> Mass
+updateMass CDataObject {dataObjectMass = mass} _
+  = mass
 
 -- Takes an object in a game state, and outputs the list of all objects it collides with and its normal vector
 checkCollision :: DataObject -> [DataObject] -> [(DataObject, Point)]
