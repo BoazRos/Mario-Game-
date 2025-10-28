@@ -14,16 +14,23 @@ updatePlayer = undefined
 updateEnemies :: [Enemy] -> [Enemy]
 updateEnemies = undefined
 
-updatePortals :: (Portal, Portal) -> (Portal, Portal)
-updatePortals = undefined
+updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
+updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
 
-updateLevel :: Level -> Level
-updateLevel = undefined
+-- helper function for updatePortals
+-- Projectile updated upon collision not yet added
+updatePortal :: Portal -> GameState -> Portal
+updatePortal CPortal {portalDataObject = object} gameState
+  = CPortal {portalDataObject = updateDataObject object gameState}
+
+chooseLevel :: Level -> GameState
+chooseLevel = undefined
 
 updateProjectiles :: [Projectile] -> GameState -> [Projectile]
 updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
 
---helper functions for updateProjectiles
+--helper function for updateProjectiles
+-- Projectile updated upon collision not yet added
 updateProjectile :: Projectile -> GameState -> Projectile
 updateProjectile CProjectile {projectileDataObject = object} gameState = CProjectile {projectileDataObject = updateDataObject object gameState}
 
