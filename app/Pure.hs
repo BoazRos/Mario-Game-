@@ -20,8 +20,12 @@ updatePortals = undefined
 updateLevel :: Level -> Level
 updateLevel = undefined
 
-updateProjectiles :: [Projectile] -> [Projectile]
-updateProjectiles = undefined
+updateProjectiles :: [Projectile] -> GameState -> [Projectile]
+updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
+
+--helper functions for updateProjectiles
+updateProjectile :: Projectile -> GameState -> Projectile
+updateProjectile CProjectile {projectileDataObject = object} gameState = CProjectile {projectileDataObject = updateDataObject object gameState}
 
 updateTime :: Time -> Time
 updateTime = undefined
