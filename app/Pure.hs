@@ -35,11 +35,15 @@ updateLocation :: DataObject -> GameState -> DataObject
 updateLocation = undefined
 
 applyGravity :: DataObject -> GameState -> Point
-applyGravity = undefined
--- applyGravity DataObject {dataObjectLocation = location, dataObjectSpeed = speed, dataObjectMass = mass}
+applyGravity CDataObject {dataObjectLocation = location, dataObjectSpeed = speed, dataObjectMass = mass} gameState
+  = vectorAdd speed gravityVec
+  where gravityVec = (0, -9.81 * interval)
 
---vectorAddition :: Point -> Point -> Vector Float
---vectorAddition v1 v2 = V.zipWith (+) v1 v2
+vectorAdd :: Point -> Point -> Point
+vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
+
+vectorMult  :: Point -> Float -> Point
+vectorMult (x, y) n = (x*n, y*n)
 
 updateSpeed :: DataObject -> GameState -> DataObject
 updateSpeed = undefined
