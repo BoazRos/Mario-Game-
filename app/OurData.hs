@@ -82,7 +82,7 @@ data PortalType = PortalA | PortalB
 data HitboxType = Physical | Ethereal -- Physical hitboxes collide with every pther object while Ethereal hitboxes can pass through other Ethereal objects
  deriving (Eq, Show)
 
-data Hitbox = CHitox Shape HitboxType
+data Hitbox = CHitbox Shape HitboxType
  deriving (Show)
 
 data Shape = Circle Point Float | Rectangle Point Point
