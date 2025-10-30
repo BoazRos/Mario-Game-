@@ -85,10 +85,10 @@ data HitboxType = Physical | Ethereal -- Physical hitboxes collide with every pt
  deriving (Eq, Show)
 
 data Hitbox = CHitbox Shape HitboxType
- deriving (Show)
+ deriving (Eq, Show)
 
 data Shape = Circle Point Float | Rectangle Point Point
- deriving (Show)
+ deriving (Eq, Show)
 -- Float = Radius and Point Point = bottom left, top right
 
 -- Interval at which we update the physics
