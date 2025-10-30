@@ -1,3 +1,5 @@
+{-# language NamedFieldPuns #-}
+
 module Pure where
 
 import OurData
@@ -8,11 +10,18 @@ import Control.Monad.State
 --updateState = undefined
 
 --helper functions for updateState
-updatePlayer :: Player -> Player
-updatePlayer = undefined
+updatePlayer :: Player -> GameState -> Player
+updatePlayer CPlayer {playerDataObject = object, playerLives} gameState
+  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives}
 
-updateEnemies :: [Enemy] -> [Enemy]
-updateEnemies = undefined
+updateEnemies :: [Enemy] -> GameState -> [Enemy]
+updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
+
+--helper function for updataEnemies
+updateEnemy :: Enemy -> GameState -> Enemy
+updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
+  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives}
+
 
 updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
@@ -20,8 +29,9 @@ updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 g
 -- helper function for updatePortals
 -- Projectile updated upon collision not yet added
 updatePortal :: Portal -> GameState -> Portal
-updatePortal CPortal {portalDataObject = object} gameState
-  = CPortal {portalDataObject = updateDataObject object gameState}
+updatePortal CPortal {portalDataObject = object, portalType} gameState
+  = CPortal {portalDataObject = updateDataObject object gameState, portalType}
+
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
@@ -32,7 +42,9 @@ updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
 --helper function for updateProjectiles
 -- Projectile updated upon collision not yet added
 updateProjectile :: Projectile -> GameState -> Projectile
-updateProjectile CProjectile {projectileDataObject = object} gameState = CProjectile {projectileDataObject = updateDataObject object gameState}
+updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
+  = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
+
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -40,30 +52,29 @@ updateTime = undefined
 updateDataObject :: DataObject -> GameState -> DataObject
 updateDataObject object@(CDataObject 
   { dataObjectLocation  = location,
-    dataObjectPicture   = picture,
     dataObjectSpeed     = speed,
     dataObjectMass      = mass, 
-    bodyHitBox          = hitbox
+    bodyHitBox
   })
   gameState
   = 
   CDataObject { 
     dataObjectLocation  = updateLocation object gameState,
-    dataObjectPicture   = picture,
     dataObjectSpeed     = updateSpeed object gameState,
     dataObjectMass      = updateMass object gameState, 
-    bodyHitBox          = hitbox
+    bodyHitBox
               }
 
---helper functions for updateDataObject
+--helper function for updateDataObject
 updateLocation :: DataObject -> GameState -> Point
-updateLocation CDataObject {dataObjectLocation = location, dataObjectSpeed = speed} gameState
-  = vectorAdd location speed
+updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
+  = vectorAdd dataObjectLocation dataObjectSpeed
+
 
 applyGravity :: DataObject -> Speed
-applyGravity CDataObject {dataObjectSpeed = speed, dataObjectMass = mass}
-  = vectorAdd speed gravityVec
-  where gravityVec = (0, -9.81 * interval * mass)
+applyGravity CDataObject {dataObjectSpeed, dataObjectMass}
+  = vectorAdd dataObjectSpeed gravityVec
+  where gravityVec = (0, -9.81 * interval * dataObjectMass)
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
@@ -77,8 +88,8 @@ updateSpeed object _ = applyGravity object
 
 -- For now, updateMass just returns the mass
 updateMass :: DataObject -> GameState -> Mass
-updateMass CDataObject {dataObjectMass = mass} _
-  = mass
+updateMass CDataObject {dataObjectMass} _
+  = dataObjectMass
 
 -- Takes an object in a game state, and outputs the list of all objects it collides with and its normal vector
 checkCollision :: DataObject -> [DataObject] -> [(DataObject, Point)]

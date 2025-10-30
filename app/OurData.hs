@@ -3,57 +3,54 @@ module OurData where
 import Graphics.Gloss
 
 data GameState = CGameState {
-    player :: Player,
-    enemies :: [Enemy],
-    platforms :: [Platform],
-    portals :: (Portal, Portal),
-    level :: Level,
-    projectile :: [Projectile],
-    time :: Time
+    player      :: Player,
+    enemies     :: [Enemy],
+    platforms   :: [Platform],
+    portals     :: (Portal, Portal),
+    level       :: Level,
+    projectile  :: [Projectile],
+    time        :: Time,
+    pictures    :: [Picture]
 } deriving (Show)
 
 data Player = CPlayer {
-    playerDataObject :: DataObject,
-    playerLives :: Lives,
-    footHitBox :: Hitbox
--- The hitbox of the foot of the player for jumping on enemies or to check if the player is grounded or not
+    playerDataObject    :: DataObject,
+    playerLives         :: Lives
 } deriving (Show)
 
 data Enemy = CEnemy {
     enemyDataObject :: DataObject,
-    enemyType :: EnemyType, -- informs about behavior of the enemy
-    enemyLives :: Lives,
-    headHitBox :: Hitbox -- for detecting if the player has jumped on the enemy
+    enemyType       :: EnemyType, -- informs about behavior of the enemy
+    enemyLives      :: Lives
 } deriving (Show)
 
 -- some platforms will crumble if the player jumps too many times on the platform, these platforms lose lives when jumped on, and crumble at zero lives
 data Platform = CPlatformBreakable {
-    platformBrDataObject :: DataObject,
-    platformLives :: Lives
+    platformBrDataObject    :: DataObject,
+    platformLives           :: Lives
 } | CPlatformNormal {
-    platformNoDataObject :: DataObject
+    platformNoDataObject    :: DataObject
 } deriving (Show)
 
 -- There will be two portal types, between which you can teleport
 data Portal = CPortal {
-    portalDataObject :: DataObject,
-    portalType :: PortalType
+    portalDataObject    :: DataObject,
+    portalType          :: PortalType
 } deriving (Show)
 
 data Level = Level1 | Level2 
  deriving (Eq, Show)
 
 data Projectile = CProjectile {
-    projectileDataObject :: DataObject,
-    projectileType :: ProjectileType
+    projectileDataObject    :: DataObject,
+    projectileType          :: ProjectileType
 } deriving (Show)
 
 data DataObject = CDataObject {
-    dataObjectLocation :: Point,
-    dataObjectPicture :: Picture,
-    dataObjectSpeed :: Speed,
-    dataObjectMass :: Mass, -- the speed at which an object falls is based on its mass
-    bodyHitBox :: Hitbox
+    dataObjectLocation  :: Point,
+    dataObjectSpeed     :: Speed,
+    dataObjectMass      :: Mass, -- the speed at which an object falls is based on its mass
+    bodyHitBox          :: Hitbox
 } deriving (Show)
 
 -- Speed is a point that represents a vector
