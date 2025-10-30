@@ -95,14 +95,30 @@ updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
 
+normalVector :: DataObject -> DataObject -> Point
+normalVector = undefined
+
 -- Takes an object in a game state, and outputs Nothing if it does not collide with the player and the player its normal vector if it does
-collisionPlayer :: DataObject -> Player -> Maybe (Player, Point)
-collisionPlayer = undefined
+collisionPlayer :: DataObject -> Player -> Maybe Player
+collisionPlayer object p@(CPlayer {playerDataObject}) | objectHit object playerDataObject = Just p
+                                                      | otherwise                         = Nothing
 
--- Takes an object in a game state, and outputs the list of all enemies it collides with and its normal vector
-collisionEnemies :: DataObject -> [Enemy] -> [(Enemy, Point)]
+-- Filters the enemies based on if they collided with the object
+collisionEnemies :: DataObject -> [Enemy] -> [Enemy]
 collisionEnemies = undefined
+-- collisionEnemies object es = filter (\x -> objectHit object x) es
 
+-- Filters the platforms based on if they collided with the object
+collisionPlatforms :: DataObject -> [Platform] -> [Platform]
+collisionPlatforms = undefined
+
+-- Filters the portals based on if they collided with the object
+collisionPortals :: DataObject -> (Maybe Portal, Maybe Portal) -> [Portal]
+collisionPortals = undefined
+
+-- Filters the projectiles based on if they collided with the object
+collisionProjectiles :: DataObject -> [Projectile] -> [Projectile]
+collisionProjectiles = undefined
 
 -- Takes two objects and checks if the collide
 objectHit :: DataObject -> DataObject -> Bool
