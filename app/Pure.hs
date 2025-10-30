@@ -1,3 +1,5 @@
+{-# language NamedFieldPuns #-}
+
 module Pure where
 
 import OurData
@@ -8,55 +10,129 @@ import Control.Monad.State
 --updateState = undefined
 
 --helper functions for updateState
-updatePlayer :: Player -> Player
-updatePlayer = undefined
+updatePlayer :: Player -> GameState -> Player
+updatePlayer CPlayer {playerDataObject = object, playerLives} gameState
+  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives}
 
-updateEnemies :: [Enemy] -> [Enemy]
-updateEnemies = undefined
+updateEnemies :: [Enemy] -> GameState -> [Enemy]
+updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
 
-updatePortals :: (Portal, Portal) -> (Portal, Portal)
-updatePortals = undefined
+--helper function for updataEnemies
+updateEnemy :: Enemy -> GameState -> Enemy
+updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
+  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives}
 
-updateLevel :: Level -> Level
-updateLevel = undefined
+-- update enemy when enemy has been hit
+enemyHit :: Enemy -> GameState -> Enemy
+enemyHit CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}
+  = undefined
 
-updateProjectiles :: [Projectile] -> [Projectile]
-updateProjectiles = undefined
+updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
+updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
+
+-- helper function for updatePortals
+-- Projectile updated upon collision not yet added
+updatePortal :: Portal -> GameState -> Portal
+updatePortal CPortal {portalDataObject = object, portalType} gameState
+  = CPortal {portalDataObject = updateDataObject object gameState, portalType}
+
+
+chooseLevel :: Level -> GameState
+chooseLevel = undefined
+
+updateProjectiles :: [Projectile] -> GameState -> [Projectile]
+updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
+
+--helper function for updateProjectiles
+-- Projectile updated upon collision not yet added
+updateProjectile :: Projectile -> GameState -> Projectile
+updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
+  = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
+
 
 updateTime :: Time -> Time
 updateTime = undefined
 
-updateDataObject :: DataObject -> DataObject
-updateDataObject = undefined
+updateDataObject :: DataObject -> GameState -> DataObject
+updateDataObject object@(CDataObject 
+  { dataObjectLocation  = location,
+    dataObjectSpeed     = speed,
+    dataObjectMass      = mass, 
+    bodyHitBox
+  })
+  gameState
+  = 
+  CDataObject { 
+    dataObjectLocation  = updateLocation object gameState,
+    dataObjectSpeed     = updateSpeed object gameState,
+    dataObjectMass      = updateMass object gameState, 
+    bodyHitBox
+              }
 
---helper functions for updateDataObject
-updateLocation :: DataObject -> GameState -> DataObject
---updateLocation DataObject {dataObjectLocation = location, dataObjectSpeed = speed}
-updateLocation = undefined
+--helper function for updateDataObject
+updateLocation :: DataObject -> GameState -> Point
+updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
+  = vectorAdd dataObjectLocation dataObjectSpeed
 
-applyGravity :: DataObject -> GameState -> Point
-applyGravity = undefined
--- applyGravity DataObject {dataObjectLocation = location, dataObjectSpeed = speed, dataObjectMass = mass}
 
---vectorAddition :: Point -> Point -> Vector Float
---vectorAddition v1 v2 = V.zipWith (+) v1 v2
+applyGravity :: DataObject -> Speed
+applyGravity CDataObject {dataObjectSpeed, dataObjectMass}
+  = vectorAdd dataObjectSpeed gravityVec
+  where gravityVec = (0, -9.81 * interval * dataObjectMass)
 
-updateSpeed :: DataObject -> GameState -> DataObject
-updateSpeed = undefined
+vectorAdd :: Point -> Point -> Point
+vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
 
-updateMass :: DataObject -> GameState -> DataObject
-updateMass = undefined
+vectorMult  :: Point -> Float -> Point
+vectorMult (x, y) n = (x*n, y*n)
 
--- Takes an object in a game state, and outputs the list of all objects it collides with and its normal vector
-checkCollision :: DataObject -> [DataObject] -> [(DataObject, Point)]
-checkCollision = undefined
---checkCollision Do [] = []
---checkCollision Do (d:ds) 
--- | checkCollision
+-- For now, updateSpeed just applies gravity, but it should also change based on player input
+updateSpeed :: DataObject -> GameState -> Speed
+updateSpeed object _ = applyGravity object
 
+-- For now, updateMass just returns the mass
+updateMass :: DataObject -> GameState -> Mass
+updateMass CDataObject {dataObjectMass} _
+  = dataObjectMass
+
+normalVector :: DataObject -> DataObject -> Point
+normalVector = undefined
+
+-- Takes an object in a game state, and outputs Nothing if it does not collide with the player and the player its normal vector if it does
+collisionPlayer :: DataObject -> Player -> Maybe Player
+collisionPlayer object p@(CPlayer {playerDataObject}) | objectHit object playerDataObject = Just p
+                                                      | otherwise                         = Nothing
+
+-- Filters the enemies based on if they collided with the object
+collisionEnemies :: DataObject -> [Enemy] -> [Enemy]
+collisionEnemies = undefined
+-- collisionEnemies object es = filter (\x -> objectHit object x) es
+
+-- Filters the platforms based on if they collided with the object
+collisionPlatforms :: DataObject -> [Platform] -> [Platform]
+collisionPlatforms = undefined
+
+-- Filters the portals based on if they collided with the object
+collisionPortals :: DataObject -> (Maybe Portal, Maybe Portal) -> [Portal]
+collisionPortals = undefined
+
+-- Filters the projectiles based on if they collided with the object
+collisionProjectiles :: DataObject -> [Projectile] -> [Projectile]
+collisionProjectiles = undefined
+
+-- Takes two objects and checks if the collide
+objectHit :: DataObject -> DataObject -> Bool
+objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
+  = collisionHit b1 b2
+
+-- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = if ((distance p1 p2) - (r1 + r2)) < 0 then True else False
-collisionHit (CHitbox (Circle (cx, cy) r) _) (CHitbox (Rectangle (x1, y1) (x2, y2)) _) = 
+collisionHit b1 b2  | b1 == b2  = False
+                    | otherwise = collisionHit' b1 b2
+
+collisionHit' :: Hitbox -> Hitbox -> Bool
+collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0
+collisionHit' (CHitbox (Circle (cx, cy) r) _) (CHitbox (Rectangle (x1, y1) (x2, y2)) _) = 
  let 
   xmin = min x1 x2
   xmax = max x1 x2
@@ -68,7 +144,7 @@ collisionHit (CHitbox (Circle (cx, cy) r) _) (CHitbox (Rectangle (x1, y1) (x2, y
   -- afstand van cirkelcentrum tot dat punt
   dist2 = distance (cx, cy) (closestX, closestY)
  in dist2 <= r ^ 2
-collisionHit (CHitbox (Rectangle (x1a, y1a) (x2a, y2a)) _) (CHitbox (Rectangle (x1b, y1b) (x2b, y2b)) _) = 
+collisionHit' (CHitbox (Rectangle (x1a, y1a) (x2a, y2a)) _) (CHitbox (Rectangle (x1b, y1b) (x2b, y2b)) _) = 
  let 
   axMin = min x1a x2a
   axMax = max x1a x2a
