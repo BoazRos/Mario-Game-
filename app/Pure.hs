@@ -105,12 +105,16 @@ collisionPlayer object p@(CPlayer {playerDataObject}) | objectHit object playerD
 
 -- Filters the enemies based on if they collided with the object
 collisionEnemies :: DataObject -> [Enemy] -> [Enemy]
-collisionEnemies = undefined
--- collisionEnemies object es = filter (\x -> objectHit object x) es
+collisionEnemies object es = filter (hitEnemy object) es
+-- hitEnemy :: DataObject -> Enemy -> Bool
+  where hitEnemy object CEnemy {enemyDataObject} = objectHit object enemyDataObject
 
 -- Filters the platforms based on if they collided with the object
 collisionPlatforms :: DataObject -> [Platform] -> [Platform]
-collisionPlatforms = undefined
+collisionPlatforms object ps = filter (hitPlatform object) ps
+-- hitPlatform :: DataObject -> Platform -> Bool
+  where hitPlatform object CPlatformBreakable {platformBrDataObject}  = objectHit object platformBrDataObject
+        hitPlatform object CPlatformNormal {platformNoDataObject}     = objectHit object platformNoDataObject
 
 -- Filters the portals based on if they collided with the object
 collisionPortals :: DataObject -> (Maybe Portal, Maybe Portal) -> [Portal]
