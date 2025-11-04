@@ -3,11 +3,29 @@
 module Pure where
 
 import OurData
-import Graphics.Gloss (Point)
-import Control.Monad.State
+    ( GameState(player, picturess),
+      interval,
+      DataObject(..),
+      Enemy(..),
+      Hitbox(..),
+      Level,
+      Mass,
+      Platform(CPlatformBreakable, CPlatformNormal, platformNoDataObject,
+               platformBrDataObject),
+      Player(..),
+      Portal(..),
+      Projectile(..),
+      Shape(Rectangle, Circle),
+      Speed,
+      Time )
+import Graphics.Gloss (Point, Picture(Translate))
 
---updateState :: State GameState -> State GameState
---updateState = undefined
+
+updateState :: GameState ->  GameState
+updateState gs = gs{
+  player = updatePlayer (player gs) gs,
+  picturess = updatePictures (picturess gs) (playerDataObject (player gs))
+}
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
@@ -35,7 +53,6 @@ updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 g
 updatePortal :: Portal -> GameState -> Portal
 updatePortal CPortal {portalDataObject = object, portalType} gameState
   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
-
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
@@ -90,10 +107,18 @@ vectorMult (x, y) n = (x*n, y*n)
 updateSpeed :: DataObject -> GameState -> Speed
 updateSpeed object _ = applyGravity object
 
+addSpeed :: DataObject -> Speed -> DataObject
+addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed object) speed} 
+
 -- For now, updateMass just returns the mass
 updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
+
+updatePictures :: IO Picture -> DataObject -> IO Picture
+updatePictures ioPic object = do
+   pic <- ioPic
+   return (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
 
 normalVector :: DataObject -> DataObject -> Point
 normalVector = undefined
