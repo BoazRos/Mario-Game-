@@ -118,11 +118,19 @@ collisionPlatforms object ps = filter (hitPlatform object) ps
 
 -- Filters the portals based on if they collided with the object
 collisionPortals :: DataObject -> (Maybe Portal, Maybe Portal) -> [Portal]
-collisionPortals = undefined
+collisionPortals object ps = filter (hitPortal object) (psToList ps)
+--hitPortal :: DataObject -> Portal -> Bool
+  where hitPortal object CPortal {portalDataObject} = objectHit object portalDataObject
+        psToList (Nothing, Nothing) = []
+        psToList (Just p1, Nothing) = [p1]
+        psToList (Nothing, Just p2) = [p2]
+        psToList (Just p1, Just p2) = [p1, p2]
 
 -- Filters the projectiles based on if they collided with the object
 collisionProjectiles :: DataObject -> [Projectile] -> [Projectile]
-collisionProjectiles = undefined
+collisionProjectiles object ps = filter (hitProjectile object) ps
+-- hitProjectile :: DataObject -> Projectile -> Bool
+  where hitProjectile object CProjectile {projectileDataObject} = objectHit object projectileDataObject
 
 -- Takes two objects and checks if the collide
 objectHit :: DataObject -> DataObject -> Bool
