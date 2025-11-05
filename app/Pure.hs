@@ -3,7 +3,8 @@
 module Pure where
 
 import OurData
-    ( GameState(player, picturess),
+{-
+    ( GameState(..),
       interval,
       DataObject(..),
       Enemy(..),
@@ -18,6 +19,7 @@ import OurData
       Shape(Rectangle, Circle),
       Speed,
       Time )
+-}
 import Graphics.Gloss (Point, Picture(Translate))
 
 
@@ -40,10 +42,28 @@ updateEnemy :: Enemy -> GameState -> Enemy
 updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
   = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives}
 
--- update enemy when enemy has been hit
-enemyHit :: Enemy -> GameState -> Enemy
-enemyHit CEnemy {enemyDataObject = object, enemyType, enemyLives = lives} gameState
-  = undefined
+-- check if the player has been hit, and update their lives accordingly
+playerHit :: Player -> GameState -> Lives
+playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) gameState@(CGameState {enemies})
+  | collidedEnemies == [] = lives
+  | otherwise             = foldr f lives enemies
+  where collidedEnemies = collisionEnemies object enemies
+     -- f :: Enemy -> Lives -> Lives
+        f enemy hp | playerOuch player enemy = lives - (CLives 1)
+                   | otherwise               = lives
+
+-- check if an enemy has been hit, and update their lives accordingly
+enemyHit :: Enemy -> GameState -> Lives
+enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}) gameState@(CGameState {player})
+  | collidedPlayer == Nothing = lives
+  | otherwise                 = if (not (playerOuch player enemy)) then lives - (CLives 1) 
+                                else lives
+  where collidedPlayer = collisionPlayer object player
+
+-- takes a player and an enemy that have collided, and returns True if the player should take damage,
+-- and False if the enemy should take damage
+playerOuch :: Player -> Enemy -> Bool
+playerOuch player enemy = undefined
 
 updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
