@@ -24,7 +24,7 @@ updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
 
 -- update enemy when enemy has been hit
 enemyHit :: Enemy -> GameState -> Enemy
-enemyHit CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}
+enemyHit CEnemy {enemyDataObject = object, enemyType, enemyLives = lives} gameState
   = undefined
 
 updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
@@ -35,7 +35,6 @@ updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 g
 updatePortal :: Portal -> GameState -> Portal
 updatePortal CPortal {portalDataObject = object, portalType} gameState
   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
-
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
