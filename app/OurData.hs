@@ -2,6 +2,8 @@ module OurData where
 
 import Graphics.Gloss
 
+--data State a = State a 
+
 data GameState = CGameState {
     player      :: Player,
     enemies     :: [Enemy],
@@ -10,8 +12,8 @@ data GameState = CGameState {
     level       :: Level,
     projectile  :: [Projectile],
     time        :: Time,
-    pictures    :: [Picture]
-} deriving (Show)
+    picturess    :: IO Picture
+}
 
 data Player = CPlayer {
     playerDataObject    :: DataObject,
@@ -55,14 +57,12 @@ data DataObject = CDataObject {
 
 -- Speed is a point that represents a vector
 type Speed = Point
-
 type Mass = Float
+type Time = Float
 
 data GroundStatus = Grounded | Afloat --is the object on a platform?
  deriving (Eq, Show)
 
-newtype Time = CTime Float
- deriving (Eq, Show)
 
 newtype Lives = CLives Int
  deriving (Eq, Show)
