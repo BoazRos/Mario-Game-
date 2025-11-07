@@ -142,7 +142,23 @@ vectorMult (x, y) n = (x*n, y*n)
 
 -- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object _ = dataObjectSpeed (applyGravity (applyResistance object))
+updateSpeed object gameState = dataObjectSpeed (checkBlocked (applyGravity (applyResistance object)) gameState)
+
+-- Checks if an object is blocked by other objects, and updates speed accordingly
+checkBlocked :: DataObject -> GameState -> DataObject
+checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
+  = foldr blocks object platformsHit
+    where platformsHit = collisionPlatforms object (platforms gameState)
+
+-- The platform blocks the object, so we return the object with the modified speed
+blocks :: Platform -> DataObject -> DataObject
+blocks platform object | verticalBlock platform object = object {dataObjectSpeed = (0, ySpeed)}
+                       | otherwise                     = object {dataObjectSpeed = (xSpeed, 0)} 
+  where (xSpeed, ySpeed) = dataObjectSpeed object
+
+-- Returns True if the platfrom blocks the object's vertical movement
+verticalBlock :: Platform -> DataObject -> Bool
+verticalBlock = undefined
 
 applyGravity :: DataObject -> DataObject
 applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass})
