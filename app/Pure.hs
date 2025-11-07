@@ -31,16 +31,18 @@ updateState gs = gs{
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
-updatePlayer CPlayer {playerDataObject = object, playerLives} gameState
-  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives}
+updatePlayer player@(CPlayer {playerDataObject = object}) gameState
+  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = playerHit player gameState}
+
+
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
 updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
 
 --helper function for updataEnemies
 updateEnemy :: Enemy -> GameState -> Enemy
-updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
-  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives}
+updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
+  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
 
 -- check if the player has been hit, and update their lives accordingly
 playerHit :: Player -> GameState -> Lives
@@ -132,21 +134,27 @@ updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
   = vectorAdd dataObjectLocation dataObjectSpeed
 
-
-applyGravity :: DataObject -> Speed
-applyGravity CDataObject {dataObjectSpeed, dataObjectMass}
-  = vectorAdd dataObjectSpeed gravityVec
-  where gravityVec = (0, -9.81 * interval * dataObjectMass)
-
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
 
 vectorMult  :: Point -> Float -> Point
 vectorMult (x, y) n = (x*n, y*n)
 
--- For now, updateSpeed just applies gravity, but it should also change based on player input
+-- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object _ = applyGravity object
+updateSpeed object _ = dataObjectSpeed (applyGravity (applyResistance object))
+
+applyGravity :: DataObject -> DataObject
+applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass})
+  = object {dataObjectSpeed = vectorAdd dataObjectSpeed gravityVec}
+  where gravityVec = (0, -9.81 * interval * dataObjectMass)
+
+applyResistance :: DataObject -> DataObject
+applyResistance object@(CDataObject {dataObjectSpeed = (xSpeed, ySpeed)}) =
+  object { dataObjectSpeed = (xSpeed * dragFactor, ySpeed * dragFactor) }
+  where
+    dragFactor = 1 - c * interval
+    c = 0.5  -- resistance coefficient
 
 addSpeed :: DataObject -> Speed -> DataObject
 addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed object) speed} 
