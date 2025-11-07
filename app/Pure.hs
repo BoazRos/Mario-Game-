@@ -63,7 +63,29 @@ enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}
 -- takes a player and an enemy that have collided, and returns True if the player should take damage,
 -- and False if the enemy should take damage
 playerOuch :: Player -> Enemy -> Bool
-playerOuch player enemy = undefined
+playerOuch player enemy = playerFeetY < (ememyHeadY - generosity)
+  where playerFeetY = snd (feetObject (playerDataObject player))
+        ememyHeadY  = snd (headObject (enemyDataObject enemy))
+        -- the generosity can be increased to make it easier for the player to jump on an enemy
+        -- and decreased to make it more difficult
+        generosity  = 0
+
+-- Takes an object and returns the lowest point in its hitbox 
+-- (for the rectangle the x is the middle of the hitbox)
+feetObject :: DataObject -> Point
+feetObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
+  = (x, y - r)
+feetObject CDataObject {bodyHitBox = (CHitbox (Rectangle (x1, y1) (x2, _)) _)}
+  = ((x1 + x2)/2, y1)
+
+-- Takes an object and returns the highest point in its hitbox 
+-- (for the rectangle the x is the middle of the hitbox)
+headObject :: DataObject -> Point
+headObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
+  = (x, y + r)
+headObject CDataObject {bodyHitBox = (CHitbox (Rectangle (x1, _) (x2, y2)) _)}
+  = ((x1 + x2)/2, y2)
+
 
 updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
@@ -85,7 +107,6 @@ updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
 updateProjectile :: Projectile -> GameState -> Projectile
 updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
   = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
-
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -182,10 +203,13 @@ objectHit :: DataObject -> DataObject -> Bool
 objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
   = collisionHit b1 b2
 
+-- if one or both of the hitboxes are ethereal, there can never be a collision
 -- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit b1 b2  | b1 == b2  = False
-                    | otherwise = collisionHit' b1 b2
+collisionHit b1@(CHitbox _ type1) b2@(CHitbox _ type2) | type1 == Ethereal = False
+                                                       | type2 == Ethereal = False
+                                                       | b1 == b2          = False
+                                                       | otherwise         = collisionHit' b1 b2
 
 collisionHit' :: Hitbox -> Hitbox -> Bool
 collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0
