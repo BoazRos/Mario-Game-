@@ -38,9 +38,8 @@ data Platform = CPlatformBreakable {
 
 -- There will be two portal types, between which you can teleport
 data Portal = CPortal {
-    portalDataObject    :: DataObject,
-    portalType          :: PortalType
-} deriving (Show)
+    portalDataObject    :: DataObject
+} deriving (Eq, Show)
 
 data Level = Level1 | Level2 
  deriving (Eq, Show)
