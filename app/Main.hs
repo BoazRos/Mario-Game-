@@ -37,7 +37,7 @@ main = do
         deltaTime = 0,
         pressedKeys = []
     }
-    play _display _color 30 initialGS screen eventHandler updater
+    play _display _color 120 initialGS screen eventHandler updater
 
 loadAssets :: IO (Picture, Picture, Picture, Picture, Picture)
 loadAssets = do
