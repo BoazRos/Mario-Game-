@@ -101,12 +101,6 @@ data Shape = Circle Point Float | Rectangle Point Point
  deriving (Eq, Show)
 -- Float = Radius and Point Point = bottom left, top right
 
--- Interval at which we update the physics
-type Interval = Float
-
-interval :: Interval
-interval = 1
-
 {-
 class IsObject a where
  getPosition :: a -> Point

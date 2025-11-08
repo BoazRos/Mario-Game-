@@ -3,16 +3,20 @@
 module Pure where
 
 import OurData
-
 import Graphics.Gloss (Point, Picture(Translate))
 
+-- Interval at which we update the physics
+type Interval = Float
 
-updateState :: GameState ->  GameState
+interval :: Interval
+interval = 1
+
+updateState :: GameState -> GameState
 updateState gs = gs{
-  player = updatePlayer (player gs) gs,
-  enemies = updateEnemies (enemies gs) gs,
-  platforms = updatePlatforms (platforms gs) gs,
-  portals = updatePortals (portals gs) gs,
+  player      = updatePlayer (player gs) gs,
+  enemies     = updateEnemies (enemies gs) gs,
+  platforms   = updatePlatforms (platforms gs) gs,
+  portals     = updatePortals (portals gs) gs,
   projectiles = updateProjectiles (projectiles gs) gs
 }
 
@@ -124,7 +128,7 @@ updateDataObject object@(CDataObject
 --helper function for updateDataObject
 updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
-  = vectorAdd dataObjectLocation dataObjectSpeed
+  = vectorAdd dataObjectLocation (vectorMult dataObjectSpeed interval)
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
@@ -144,6 +148,9 @@ checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
 
 -- The platform blocks the object, so we return the object with the modified speed
 blocks :: Platform -> DataObject -> DataObject
+-- if the platform is ethereal, the platform does not block the object
+blocks CPlatformNormal {platformNoDataObject = CDataObject {bodyHitBox = CHitbox _ Ethereal}} object = object
+-- if the platform is physical, then the object is blocked by the platform
 blocks platform object | verticalBlock platform object = if rightBlock platform object then object {dataObjectSpeed = (min 0 xSpeed, ySpeed)}
                                                                                        else object {dataObjectSpeed = (max 0 xSpeed, ySpeed)}                               
                        | otherwise                     = if topBlock platform object   then object {dataObjectSpeed = (xSpeed, min 0 ySpeed)} 
@@ -284,10 +291,8 @@ objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
 -- if one or both of the hitboxes are ethereal, there can never be a collision
 -- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit b1@(CHitbox _ type1) b2@(CHitbox _ type2) | type1 == Ethereal = False
-                                                       | type2 == Ethereal = False
-                                                       | b1 == b2          = False
-                                                       | otherwise         = collisionHit' b1 b2
+collisionHit b1 b2 | b1 == b2          = False
+                   | otherwise         = collisionHit' b1 b2
 
 collisionHit' :: Hitbox -> Hitbox -> Bool
 collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0
