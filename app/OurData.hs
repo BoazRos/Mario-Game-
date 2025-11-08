@@ -12,7 +12,8 @@ data GameState = CGameState {
     level       :: Level,
     projectiles :: [Projectile],
     time        :: Time,
-    picturess    :: [PictureObject]
+    picturess   :: [PictureObject],
+    deltaTime   :: Time
 }
 
 data Player = CPlayer {

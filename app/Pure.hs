@@ -3,23 +3,7 @@
 module Pure where
 
 import OurData
-{-
-    ( GameState(..),
-      interval,
-      DataObject(..),
-      Enemy(..),
-      Hitbox(..),
-      Level,
-      Mass,
-      Platform(CPlatformBreakable, CPlatformNormal, platformNoDataObject,
-               platformBrDataObject),
-      Player(..),
-      Portal(..),
-      Projectile(..),
-      Shape(Rectangle, Circle),
-      Speed,
-      Time )
--}
+
 import Graphics.Gloss (Point, Picture(Translate))
 
 
@@ -98,38 +82,25 @@ updatePlatform p gs = p
 updatePortals :: (Maybe Portal, Maybe Portal) -> GameState -> (Maybe Portal, Maybe Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
 
-
 -- helper function for updatePortals
 -- Projectile updated upon collision not yet added
 updatePortal :: Maybe Portal -> GameState -> Maybe Portal
-updatePortal Nothing gameState = Nothing
-updatePortal (Just (CPortal {portalDataObject = object, portalType})) gameState
-  = Just (CPortal {portalDataObject = updateDataObject object gameState, portalType})
-
--- Takes a list of all projectiles and the game state and returns Just the location of the new portal
--- if a new portal must be created and Nothing if not
-newPortal :: [Projectile] -> GameState -> Maybe Point
-newPortal projectiles gameState = undefined
+updatePortal = undefined
+-- Should be this but needs to best fixed to be mayb
+-- updatePortal (CPortal {portalDataObject = object, portalType} gameState)
+--   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
 
 updateProjectiles :: [Projectile] -> GameState -> [Projectile]
-updateProjectiles ps gameState
-  = filter (\x -> not (checkProjectileBlock x gameState)) (map (\x -> updateProjectile x gameState) ps)
+updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
 
 --helper function for updateProjectiles
 -- Projectile updated upon collision not yet added
 updateProjectile :: Projectile -> GameState -> Projectile
 updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
   = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
-
--- Returns True if the projectile blocked by certain physical objects
-checkProjectileBlock :: Projectile -> GameState -> Bool
-checkProjectileBlock (CProjectile object Portal) CGameState {enemies, platforms}
-  = (collisionEnemies object enemies /= []) && (collisionPlatforms object platforms /= [])
-checkProjectileBlock (CProjectile object Bullet) CGameState {player, platforms}
-  = (collisionPlayer object player /= Nothing) && (collisionPlatforms object platforms /= [])
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -139,7 +110,7 @@ updateDataObject object@(CDataObject
   { dataObjectLocation  = location,
     dataObjectSpeed     = speed,
     dataObjectMass      = mass, 
-    bodyHitBox          = hitbox
+    bodyHitBox
   })
   gameState
   = 
@@ -147,7 +118,7 @@ updateDataObject object@(CDataObject
     dataObjectLocation  = updateLocation object gameState,
     dataObjectSpeed     = updateSpeed object gameState,
     dataObjectMass      = updateMass object gameState, 
-    bodyHitBox          = updateHitbox object
+    bodyHitBox
               }
 
 --helper function for updateDataObject
@@ -163,20 +134,16 @@ vectorMult (x, y) n = (x*n, y*n)
 
 -- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object gameState = dataObjectSpeed (checkBlockedPlatforms (applyGravity (applyResistance object)) gameState)
+updateSpeed object gameState = dataObjectSpeed (checkBlocked (applyGravity (applyResistance object)) gameState)
 
--- Checks if an object is blocked by platforms, and updates speed accordingly
-checkBlockedPlatforms :: DataObject -> GameState -> DataObject
-checkBlockedPlatforms object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
+-- Checks if an object is blocked by other objects, and updates speed accordingly
+checkBlocked :: DataObject -> GameState -> DataObject
+checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
   = foldr blocks object platformsHit
     where platformsHit = collisionPlatforms object (platforms gameState)
 
--- The platform hits the object, so we return the object with the modified speed if the object is blocked
+-- The platform blocks the object, so we return the object with the modified speed
 blocks :: Platform -> DataObject -> DataObject
--- if either the platfrom or the obejct are ethereal, the platform does not block the object
-blocks CPlatformNormal {platformNoDataObject = CDataObject {bodyHitBox = CHitbox _ Ethereal}} object = object
-blocks _ object@(CDataObject {bodyHitBox = CHitbox _ Ethereal})                                      = object
--- if both are physical, then the object is blocked by the platform
 blocks platform object | verticalBlock platform object = if rightBlock platform object then object {dataObjectSpeed = (min 0 xSpeed, ySpeed)}
                                                                                        else object {dataObjectSpeed = (max 0 xSpeed, ySpeed)}                               
                        | otherwise                     = if topBlock platform object   then object {dataObjectSpeed = (xSpeed, min 0 ySpeed)} 
@@ -188,13 +155,13 @@ verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
-  = ((oY - r) < trY) && ((oY + r) > blY)
+  = not ((oY - r) > trY || (oY + r) < blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
 -- breakable platform, object with circular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
-  = ((oY - r) < trY) && ((oY + r) > blY)
+  = not ((oY - r) > trY || (oY + r) < blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
 -- circualr normal platform = error
@@ -208,11 +175,12 @@ verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {b
 -- normal platform, object with rectangular hitbox
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
-  = (oblY < ptrY) && (otrY > pblY)
+  = not (oblY > ptrY || otrY < pblY)
 -- breakable platform, object with rectangular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
-  = (oblY < ptrY) && (otrY > pblY)
+  = not (oblY > ptrY || otrY < pblY)
+
 
 -- Checks if the horizontal collsion between a platform and an object is caused by the platform being to the right of the object
 rightBlock :: Platform -> DataObject -> Bool
@@ -255,13 +223,6 @@ addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed obje
 updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
-
--- update the hitbox by making the middle of the hitbox the location 
-updateHitbox :: DataObject -> Hitbox
-updateHitbox CDataObject {bodyHitBox = CHitbox (Circle m r) t, dataObjectLocation = location}
-  = CHitbox (Circle location r) t
-updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectLocation = location}
-  = CHitbox (Rectangle (vectorAdd p1 location) (vectorAdd p2 location)) t
 
 updatePicture :: IO Picture -> DataObject -> IO Picture
 updatePicture ioPic object = do
@@ -310,10 +271,13 @@ objectHit :: DataObject -> DataObject -> Bool
 objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
   = collisionHit b1 b2
 
+-- if one or both of the hitboxes are ethereal, there can never be a collision
 -- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit b1 b2 | b1 == b2          = False
-                  | otherwise         = collisionHit' b1 b2
+collisionHit b1@(CHitbox _ type1) b2@(CHitbox _ type2) | type1 == Ethereal = False
+                                                       | type2 == Ethereal = False
+                                                       | b1 == b2          = False
+                                                       | otherwise         = collisionHit' b1 b2
 
 collisionHit' :: Hitbox -> Hitbox -> Bool
 collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0
