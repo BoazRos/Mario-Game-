@@ -2,6 +2,8 @@ module OurData where
 
 import Graphics.Gloss
 
+--data State a = State a 
+
 data GameState = CGameState {
     player      :: Player,
     enemies     :: [Enemy],
@@ -10,19 +12,19 @@ data GameState = CGameState {
     level       :: Level,
     projectile  :: [Projectile],
     time        :: Time,
-    pictures    :: [Picture]
-} deriving (Show)
+    picturess    :: IO Picture
+}
 
 data Player = CPlayer {
     playerDataObject    :: DataObject,
     playerLives         :: Lives
-} deriving (Show)
+} deriving (Show, Eq)
 
 data Enemy = CEnemy {
     enemyDataObject :: DataObject,
     enemyType       :: EnemyType, -- informs about behavior of the enemy
     enemyLives      :: Lives
-} deriving (Show)
+} deriving (Show, Eq)
 
 -- some platforms will crumble if the player jumps too many times on the platform, these platforms lose lives when jumped on, and crumble at zero lives
 data Platform = CPlatformBreakable {
@@ -51,21 +53,23 @@ data DataObject = CDataObject {
     dataObjectSpeed     :: Speed,
     dataObjectMass      :: Mass, -- the speed at which an object falls is based on its mass
     bodyHitBox          :: Hitbox
-} deriving (Show)
+} deriving (Show, Eq)
 
 -- Speed is a point that represents a vector
 type Speed = Point
-
 type Mass = Float
+type Time = Float
 
 data GroundStatus = Grounded | Afloat --is the object on a platform?
  deriving (Eq, Show)
 
-newtype Time = CTime Float
- deriving (Eq, Show)
 
 newtype Lives = CLives Int
  deriving (Eq, Show)
+
+instance Num Lives where
+    (CLives i1) - (CLives i2) | (i1 - i2) >= 0 = CLives (i1 - i2)
+                              | otherwise      = CLives 0 -- the amount of lives cannot be negative         
 
 intToLives :: Int -> Lives
 intToLives x 

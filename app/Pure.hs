@@ -3,29 +3,91 @@
 module Pure where
 
 import OurData
-import Graphics.Gloss (Point)
-import Control.Monad.State
+{-
+    ( GameState(..),
+      interval,
+      DataObject(..),
+      Enemy(..),
+      Hitbox(..),
+      Level,
+      Mass,
+      Platform(CPlatformBreakable, CPlatformNormal, platformNoDataObject,
+               platformBrDataObject),
+      Player(..),
+      Portal(..),
+      Projectile(..),
+      Shape(Rectangle, Circle),
+      Speed,
+      Time )
+-}
+import Graphics.Gloss (Point, Picture(Translate))
 
---updateState :: State GameState -> State GameState
---updateState = undefined
+
+updateState :: GameState ->  GameState
+updateState gs = gs{
+  player = updatePlayer (player gs) gs,
+  picturess = updatePictures (picturess gs) (playerDataObject (player gs))
+}
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
-updatePlayer CPlayer {playerDataObject = object, playerLives} gameState
-  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives}
+updatePlayer player@(CPlayer {playerDataObject = object}) gameState
+  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = playerHit player gameState}
+
+
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
 updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
 
 --helper function for updataEnemies
 updateEnemy :: Enemy -> GameState -> Enemy
-updateEnemy CEnemy {enemyDataObject = object, enemyType, enemyLives} gameState
-  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives}
+updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
+  = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
 
--- update enemy when enemy has been hit
-enemyHit :: Enemy -> GameState -> Enemy
-enemyHit CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}
-  = undefined
+-- check if the player has been hit, and update their lives accordingly
+playerHit :: Player -> GameState -> Lives
+playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) gameState@(CGameState {enemies})
+  | collidedEnemies == [] = lives
+  | otherwise             = foldr f lives enemies
+  where collidedEnemies = collisionEnemies object enemies
+     -- f :: Enemy -> Lives -> Lives
+        f enemy hp | playerOuch player enemy = lives - (CLives 1)
+                   | otherwise               = lives
+
+-- check if an enemy has been hit, and update their lives accordingly
+enemyHit :: Enemy -> GameState -> Lives
+enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}) gameState@(CGameState {player})
+  | collidedPlayer == Nothing = lives
+  | otherwise                 = if (not (playerOuch player enemy)) then lives - (CLives 1) 
+                                else lives
+  where collidedPlayer = collisionPlayer object player
+
+-- takes a player and an enemy that have collided, and returns True if the player should take damage,
+-- and False if the enemy should take damage
+playerOuch :: Player -> Enemy -> Bool
+playerOuch player enemy = playerFeetY < (ememyHeadY - generosity)
+  where playerFeetY = snd (feetObject (playerDataObject player))
+        ememyHeadY  = snd (headObject (enemyDataObject enemy))
+        -- the generosity can be increased to make it easier for the player to jump on an enemy
+        -- and decreased to make it more difficult
+        generosity  = 0
+
+-- Takes an object and returns the lowest point in its hitbox 
+-- (for the rectangle the x is the middle of the hitbox)
+feetObject :: DataObject -> Point
+feetObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
+  = (x, y - r)
+feetObject CDataObject {bodyHitBox = (CHitbox (Rectangle (x1, y1) (x2, _)) _)}
+  = ((x1 + x2)/2, y1)
+
+-- Takes an object and returns the highest point in its hitbox 
+-- (for the rectangle the x is the middle of the hitbox)
+headObject :: DataObject -> Point
+headObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
+  = (x, y + r)
+headObject CDataObject {bodyHitBox = (CHitbox (Rectangle (x1, _) (x2, y2)) _)}
+  = ((x1 + x2)/2, y2)
+
 
 updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
@@ -35,7 +97,6 @@ updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 g
 updatePortal :: Portal -> GameState -> Portal
 updatePortal CPortal {portalDataObject = object, portalType} gameState
   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
-
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
@@ -48,7 +109,6 @@ updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
 updateProjectile :: Projectile -> GameState -> Projectile
 updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
   = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
-
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -74,26 +134,56 @@ updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
   = vectorAdd dataObjectLocation dataObjectSpeed
 
-
-applyGravity :: DataObject -> Speed
-applyGravity CDataObject {dataObjectSpeed, dataObjectMass}
-  = vectorAdd dataObjectSpeed gravityVec
-  where gravityVec = (0, -9.81 * interval * dataObjectMass)
-
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
 
 vectorMult  :: Point -> Float -> Point
 vectorMult (x, y) n = (x*n, y*n)
 
--- For now, updateSpeed just applies gravity, but it should also change based on player input
+-- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object _ = applyGravity object
+updateSpeed object gameState = dataObjectSpeed (checkBlocked (applyGravity (applyResistance object)) gameState)
+
+-- Checks if an object is blocked by other objects, and updates speed accordingly
+checkBlocked :: DataObject -> GameState -> DataObject
+checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
+  = foldr blocks object platformsHit
+    where platformsHit = collisionPlatforms object (platforms gameState)
+
+-- The platform blocks the object, so we return the object with the modified speed
+blocks :: Platform -> DataObject -> DataObject
+blocks platform object | verticalBlock platform object = object {dataObjectSpeed = (0, ySpeed)}
+                       | otherwise                     = object {dataObjectSpeed = (xSpeed, 0)} 
+  where (xSpeed, ySpeed) = dataObjectSpeed object
+
+-- Returns True if the platfrom blocks the object's vertical movement
+verticalBlock :: Platform -> DataObject -> Bool
+verticalBlock = undefined
+
+applyGravity :: DataObject -> DataObject
+applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass})
+  = object {dataObjectSpeed = vectorAdd dataObjectSpeed gravityVec}
+  where gravityVec = (0, -9.81 * interval * dataObjectMass)
+
+applyResistance :: DataObject -> DataObject
+applyResistance object@(CDataObject {dataObjectSpeed = (xSpeed, ySpeed)}) =
+  object { dataObjectSpeed = (xSpeed * dragFactor, ySpeed * dragFactor) }
+  where
+    dragFactor = 1 - c * interval
+    c = 0.5  -- resistance coefficient
+
+addSpeed :: DataObject -> Speed -> DataObject
+addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed object) speed} 
 
 -- For now, updateMass just returns the mass
 updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
+
+updatePictures :: IO Picture -> DataObject -> IO Picture
+updatePictures ioPic object = do
+   pic <- ioPic
+   return (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
 
 normalVector :: DataObject -> DataObject -> Point
 normalVector = undefined
@@ -118,21 +208,32 @@ collisionPlatforms object ps = filter (hitPlatform object) ps
 
 -- Filters the portals based on if they collided with the object
 collisionPortals :: DataObject -> (Maybe Portal, Maybe Portal) -> [Portal]
-collisionPortals = undefined
+collisionPortals object ps = filter (hitPortal object) (psToList ps)
+--hitPortal :: DataObject -> Portal -> Bool
+  where hitPortal object CPortal {portalDataObject} = objectHit object portalDataObject
+        psToList (Nothing, Nothing) = []
+        psToList (Just p1, Nothing) = [p1]
+        psToList (Nothing, Just p2) = [p2]
+        psToList (Just p1, Just p2) = [p1, p2]
 
 -- Filters the projectiles based on if they collided with the object
 collisionProjectiles :: DataObject -> [Projectile] -> [Projectile]
-collisionProjectiles = undefined
+collisionProjectiles object ps = filter (hitProjectile object) ps
+-- hitProjectile :: DataObject -> Projectile -> Bool
+  where hitProjectile object CProjectile {projectileDataObject} = objectHit object projectileDataObject
 
 -- Takes two objects and checks if the collide
 objectHit :: DataObject -> DataObject -> Bool
 objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
   = collisionHit b1 b2
 
+-- if one or both of the hitboxes are ethereal, there can never be a collision
 -- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit b1 b2  | b1 == b2  = False
-                    | otherwise = collisionHit' b1 b2
+collisionHit b1@(CHitbox _ type1) b2@(CHitbox _ type2) | type1 == Ethereal = False
+                                                       | type2 == Ethereal = False
+                                                       | b1 == b2          = False
+                                                       | otherwise         = collisionHit' b1 b2
 
 collisionHit' :: Hitbox -> Hitbox -> Bool
 collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0

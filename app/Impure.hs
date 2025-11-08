@@ -1,15 +1,12 @@
 module Impure where 
 
-import Graphics.Gloss (Picture, play)
+import Graphics.Gloss (Picture (Pictures), play)
 import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
     
 displayWidth = 800;
 displayHeight = 400;
-playerPicture = "images/Mario.png"
-
-display :: GameState
-display = undefined
+playerPicture = loadBMP "images/Mario.bmp"
 
 initialGameState :: GameState
 initialGameState = CGameState
@@ -29,9 +26,7 @@ initialGameState = CGameState
   , portals    = (Nothing, Nothing)  -- tijdelijke placeholder
   , level      = Level1                           -- standaard level
   , projectile = []
-  , time       = CTime 0
+  , time       = 0
+  , picturess   = playerPicture
   }
-
-loadPlayerPicture :: String -> IO Picture
-loadPlayerPicture = loadBMP 
 
