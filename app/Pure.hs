@@ -180,8 +180,23 @@ verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {b
   = not ((oY - r) > trY || (oY + r) < blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
--- Case: circle platform = error
--- Case: rectangle object = andere berekenening
+-- circualr normal platform = error
+verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Circle _ _) _})}
+              object
+  = error "Platform hitbox is circular >:("
+-- circualr breakable platform = error
+verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Circle _ _) _})}
+              object
+  = error "Platform hitbox is circular >:("
+-- normal platform, object with rectangular hitbox
+verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
+              object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
+  = not (oblY > ptrY || otrY < pblY)
+-- breakable platform, object with rectangular hitbox
+verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
+              object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
+  = not (oblY > ptrY || otrY < pblY)
+
 
 -- Checks if the horizontal collsion between a platform and an object is caused by the platform being to the right of the object
 rightBlock :: Platform -> DataObject -> Bool
