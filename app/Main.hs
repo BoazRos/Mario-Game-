@@ -12,7 +12,9 @@ import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
 import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
 
-_display = InWindow "Window" (800, 400) (300, 300)
+_screenWidth = 800
+_screenHeight = 400
+_display = InWindow "Window" (_screenWidth, _screenHeight) (300, 300)
 _color = makeColor 255 255 255 255  
 _playerSpeed = 5
 _playerSpeedHorizontal = (_playerSpeed, 0)
@@ -77,16 +79,31 @@ updateSpeedChar gs@(CGameState { player }) c =
           newPlayer = p { playerDataObject = newPDO }
       in gs { player = newPlayer }
 
-screen :: GameState -> Picture
-screen gs = Pictures
-    [ getPicture "background" picturess'
-    , updatePicture (getPicture "player" picturess') (playerDataObject (player gs))
-    , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
-    , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
+-- screen :: GameState -> Picture
+-- screen gs = Pictures
+--     [ getPicture "background" picturess'
+--     , updatePicture (getPicture "player" picturess') (playerDataObject (player gs))
+--     , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
+--     , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
     
-    ]
-  where 
+--     ]
+--   where 
+--     picturess' = picturess gs
+
+screen :: GameState -> Picture
+screen gs =
+    let (mx, my) = dataObjectLocation (playerDataObject (player gs))
+        camX = - mx
+        camY = - my
+    in translate camX camY $ Pictures
+        [ getPicture "background" picturess'
+        , updatePicture (getPicture "player" picturess') (playerDataObject (player gs))
+        , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
+        , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
+        ]
+  where
     picturess' = picturess gs
+
 
 mergePictures :: [IO Picture] -> IO Picture
 mergePictures list = do
