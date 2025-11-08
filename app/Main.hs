@@ -41,9 +41,16 @@ updater dt gs = return (updateState gs {time = time gs + dt})
 --     return (Pictures pi)
 
 screen :: GameState -> IO Picture
-screen (CGameState player enemies platforms portals _ projectiles _ picturess) = do
-    pi <- sequence [(updatePicture (getPicture "player" picturess) (playerDataObject player))]
-    return (Pictures pi)
+screen (CGameState player enemies platforms portals _ projectiles _ picturess) = mergePictures [updatePicture (getPicture "player" picturess) (playerDataObject player), 
+ mergePictures (map (\x -> getPicturePlatform x "tile" picturess) platforms)]
+
+mergePictures :: [IO Picture] -> IO Picture
+mergePictures list = do
+    pic <- sequence list
+    return (Pictures pic)
 
 getPicture :: String -> [PictureObject] -> IO Picture
 getPicture name pictures = picture (head (filter (\(CPictureObject picture picName) -> picName == name) pictures)) 
+
+getPicturePlatform :: Platform -> String -> [PictureObject] -> IO Picture
+getPicturePlatform (CPlatformNormal dataObject) = undefined 
