@@ -249,10 +249,8 @@ updateHitbox CDataObject {bodyHitBox = CHitbox (Circle m r) t, dataObjectLocatio
 updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectSpeed = speed}
   = CHitbox (Rectangle (vectorAdd p1 speed) (vectorAdd p2 speed)) t
 
-updatePicture :: IO Picture -> DataObject -> IO Picture
-updatePicture ioPic object = do
-   pic <- ioPic
-   return (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
+updatePicture :: Picture -> DataObject -> Picture
+updatePicture pic object = (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
 
 normalVector :: DataObject -> DataObject -> Point
 normalVector = undefined

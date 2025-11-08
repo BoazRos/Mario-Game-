@@ -13,7 +13,8 @@ data GameState = CGameState {
     projectiles :: [Projectile],
     time        :: Time,
     picturess   :: [PictureObject],
-    deltaTime   :: Time
+    deltaTime   :: Time,
+    pressedKeys :: [Char]
 }
 
 data Player = CPlayer {
@@ -57,7 +58,7 @@ data DataObject = CDataObject {
 } deriving (Show, Eq)
 
 data PictureObject = CPictureObject{
-    picture :: IO Picture,
+    picture :: Picture,
     name :: String
 }
 

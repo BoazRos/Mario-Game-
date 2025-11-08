@@ -28,47 +28,13 @@ enemyHeight = 20 * generalSize
 enemyWidth = 10 * generalSize
 platformHeight = 10 * generalSize
 platformWidth = 100 * generalSize 
+floorWidth = 200
+floorHeight = 50 * generalSize
 
-
-playerPicture = loadBMP "images/Mario.bmp"
-tilePicture = loadBMP "images/Tile.bmp"
-enemyPicture = loadBMP "images/gumba.bmp"
-
-
-initialGameState :: GameState
-initialGameState =
-    let player1 = createPlayer (0, 50)
-        enemies = [createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
-        platforms = [createPlatform (0,0)]
-        portals =( Nothing, Nothing)
-        level = Level1
-        projectiles = []
-        time = 0
-
-    in CGameState
-            { player = player1
-            , enemies = enemies
-            , platforms = platforms
-            , portals = portals
-            , level = level
-            , projectiles = projectiles
-            , time = time
-            , picturess = [CPictureObject{picture = (scaleToObject playerPicture (playerDataObject player1)), name = "player"} , 
-                           CPictureObject{picture = (scaleToObject tilePicture (platformNoDataObject (createPlatform (0,0)))), name = "tile"} , 
-                           CPictureObject{picture = (scaleToObject enemyPicture (enemyDataObject (createEnemy (0,0) EnemyA))), name = "enemy"}
-                           ]
-            }
-
-scaleIO :: Float -> IO Picture -> IO Picture  
-scaleIO f pictureIO = do 
- picture <- pictureIO
- return (scale f f picture)
-
-scaleToObject :: IO Picture -> DataObject -> IO Picture
-scaleToObject pictureIO object = do
-    picture <- pictureIO
+scaleToObject :: Picture -> DataObject -> Picture
+scaleToObject picture object = 
     let scaler = (getPictureScaler picture object)
-     in return (scale (fst scaler) (snd scaler) picture)
+     in (scale (fst scaler) (snd scaler) picture)
 
 getPictureScaler :: Picture -> DataObject -> Point
 getPictureScaler (Bitmap bitmapData) (CDataObject _ _ _ (CHitbox shape _)) = 
@@ -86,10 +52,18 @@ createPlatform point = CPlatformNormal
  (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-platformWidth / 2, -platformHeight / 2)) 
   (vectorAdd point (platformWidth / 2, platformHeight / 2))) Physical))
 
+createFloor ::  Point -> Platform
+createFloor point = CPlatformNormal 
+ (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-floorWidth / 2, -floorHeight/ 2)) 
+  (vectorAdd point (floorWidth / 2, floorHeight / 2))) Physical))
+
 createPlayer :: Point -> Player
-createPlayer point = CPlayer (CDataObject point (0, 0) 0.1 (CHitbox (Rectangle (vectorAdd point (-playerWidth / 2, -playerHeight / 2)) 
+createPlayer point = CPlayer (CDataObject point (0, 0) 0.2 (CHitbox (Rectangle (vectorAdd point (-playerWidth / 2, -playerHeight / 2)) 
   (vectorAdd point (playerWidth/ 2, playerHeight / 2))) Physical)) 3
 
 createEnemy :: Point -> EnemyType -> Enemy
-createEnemy point t = CEnemy (CDataObject point (0, 0) 0.1 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
+createEnemy point t = CEnemy (CDataObject point (0, 0) 0.2 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
   (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Physical)) t 3
+
+createBigFloor :: Point -> [Platform]
+createBigFloor point = [createFloor (x * floorWidth + fst point, snd point) | x <- [-10..100]]
