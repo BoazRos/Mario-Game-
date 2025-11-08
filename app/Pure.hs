@@ -156,6 +156,7 @@ blocks platform object | verticalBlock platform object = if rightBlock platform 
                                                                                        else object {dataObjectSpeed = (xSpeed, max 0 ySpeed)}
   where (xSpeed, ySpeed) = dataObjectSpeed object
 
+delta = 10
 -- Returns True if the platfrom blocks the object's vertical movement
 verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
@@ -164,14 +165,12 @@ verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {body
   = not ((oY - r) + delta > trY || (oY + r) - delta < blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
-        delta    = 1
 -- breakable platform, object with circular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
   = not ((oY - r) + delta > trY || (oY + r) - delta < blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
-        delta    = 1
 -- circualr normal platform = error
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Circle _ _) _})}
               object
@@ -184,12 +183,10 @@ verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {b
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
   = not (oblY + delta > ptrY || otrY - delta < pblY)
-  where delta = 1
 -- breakable platform, object with rectangular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
   = not (oblY + delta > ptrY || otrY - delta < pblY)
-  where delta = 1
 
 -- Checks if the horizontal collsion between a platform and an object is caused by the platform being to the right of the object
 rightBlock :: Platform -> DataObject -> Bool
@@ -237,8 +234,8 @@ updateMass CDataObject {dataObjectMass} _
 updateHitbox :: DataObject -> Hitbox
 updateHitbox CDataObject {bodyHitBox = CHitbox (Circle m r) t, dataObjectLocation = location}
   = CHitbox (Circle location r) t
-updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectLocation = location}
-  = CHitbox (Rectangle (vectorAdd p1 location) (vectorAdd p2 location)) t
+updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectSpeed = speed}
+  = CHitbox (Rectangle (vectorAdd p1 speed) (vectorAdd p2 speed)) t
 
 updatePicture :: IO Picture -> DataObject -> IO Picture
 updatePicture ioPic object = do
