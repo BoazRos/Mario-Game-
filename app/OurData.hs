@@ -3,16 +3,16 @@ module OurData where
 import Graphics.Gloss
 
 --data State a = State a 
-
+--picturess instead of pictures!
 data GameState = CGameState {
     player      :: Player,
     enemies     :: [Enemy],
     platforms   :: [Platform],
     portals     :: (Maybe Portal, Maybe Portal),
     level       :: Level,
-    projectile  :: [Projectile],
+    projectiles :: [Projectile],
     time        :: Time,
-    picturess    :: IO Picture
+    picturess    :: [PictureObject]
 }
 
 data Player = CPlayer {
@@ -54,6 +54,11 @@ data DataObject = CDataObject {
     dataObjectMass      :: Mass, -- the speed at which an object falls is based on its mass
     bodyHitBox          :: Hitbox
 } deriving (Show, Eq)
+
+data PictureObject = CPictureObject{
+    picture :: IO Picture,
+    name :: String
+}
 
 -- Speed is a point that represents a vector
 type Speed = Point
