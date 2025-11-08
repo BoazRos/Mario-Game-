@@ -175,8 +175,8 @@ updateDataObject object@(CDataObject
               }
 --helper function for updateDataObject
 updateLocation :: DataObject -> GameState -> Point
-updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState
-  = vectorAdd dataObjectLocation (vectorMult dataObjectSpeed interval)
+updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} CGameState {deltaTime}
+  = vectorAdd dataObjectLocation (vectorMult dataObjectSpeed deltaTime)
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
@@ -186,7 +186,7 @@ vectorMult (x, y) n = (x*n, y*n)
 
 -- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object gameState = dataObjectSpeed (checkBlockedPlatforms (applyGravity (applyResistance object)) gameState)
+updateSpeed object gameState = dataObjectSpeed (checkBlockedPlatforms (applyGravity (applyResistance object gameState) gameState) gameState)
 
 -- Checks if an object is blocked by platforms, and updates speed accordingly
 checkBlockedPlatforms :: DataObject -> GameState -> DataObject
@@ -259,16 +259,16 @@ topBlock CPlatformBreakable {platformBrDataObject = pObject} object
   where (_, pY) = dataObjectLocation pObject
         (_, oY) = dataObjectLocation object
 
-applyGravity :: DataObject -> DataObject
-applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass})
+applyGravity :: DataObject -> GameState -> DataObject
+applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass}) CGameState {deltaTime}
   = object {dataObjectSpeed = vectorAdd dataObjectSpeed gravityVec}
-  where gravityVec = (0, -9.81 * interval * dataObjectMass)
+  where gravityVec = (0, -9.81 * deltaTime * dataObjectMass)
 
-applyResistance :: DataObject -> DataObject
-applyResistance object@(CDataObject {dataObjectSpeed = (xSpeed, ySpeed)}) =
-  object { dataObjectSpeed = (xSpeed * dragFactor, ySpeed * dragFactor) }
+applyResistance :: DataObject -> GameState -> DataObject
+applyResistance object@(CDataObject {dataObjectSpeed = (xSpeed, ySpeed)}) CGameState {deltaTime}
+  = object { dataObjectSpeed = (xSpeed * dragFactor, ySpeed * dragFactor) }
   where
-    dragFactor = 1 - c * interval
+    dragFactor = 1 - c * deltaTime
     c = 0.5  -- resistance coefficient
 
 addSpeed :: DataObject -> Speed -> DataObject
