@@ -120,7 +120,6 @@ updateDataObject object@(CDataObject
     dataObjectMass      = updateMass object gameState, 
     bodyHitBox
               }
-
 --helper function for updateDataObject
 updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} gameState

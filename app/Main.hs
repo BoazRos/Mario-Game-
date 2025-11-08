@@ -18,7 +18,7 @@ _playerSpeed = 5
 
 
 main :: IO ()
-main = playIO _display _color 20 _initialGameState screen eventHandler updater
+main = playIO _display _color 30 _initialGameState screen eventHandler updater
 
 eventHandler :: Event -> GameState -> IO GameState
 eventHandler (EventKey (Char d) Down _ _) gs = 
