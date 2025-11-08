@@ -1,11 +1,14 @@
 module Impure where 
 
-import Graphics.Gloss (Picture (Pictures), play)
+import Graphics.Gloss (Picture (Pictures, Bitmap), play, scale, Point, bitmapSize, BitmapData)
 import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
-    
+import Pure
+
 displayWidth = 800;
 displayHeight = 400;
+platformHeigt= 10
+platformWidth = 50
 playerPicture = loadBMP "images/Mario.bmp"
 tilePicture = loadBMP "images/Tile.bmp"
 
@@ -45,13 +48,11 @@ initialGameState =
             ]
 
         platforms =
-            [ CPlatformNormal (CDataObject (0, -100) (0, 0) 0 (CHitbox (Rectangle (-400, -10) (400, 10)) Physical))
-            , CPlatformBreakable (CDataObject (150, -50) (0, 0) 0 (CHitbox (Rectangle (-50, -10) (50, 10)) Physical)) (intToLives 3)
-            ]
+            [createPlatform (0,0)]
 
         portals =
-            ( Just (CPortal (CDataObject (400, -80) (0, 0) 0 (CHitbox (Circle (0,0) 15) Ethereal)) PortalA)
-            , Just (CPortal (CDataObject (-400, 100) (0, 0) 0 (CHitbox (Circle (0,0) 15) Ethereal)) PortalB)
+            ( Nothing
+            , Nothing
             )
 
         level = Level1
@@ -66,29 +67,31 @@ initialGameState =
             , level = level
             , projectiles = projectiles
             , time = time
-            , picturess = [CPictureObject{picture = playerPicture, name = "player"} , CPictureObject{picture = tilePicture, name = "tile"}]
+            , picturess = [CPictureObject{picture = (scaleToObject playerPicture (playerDataObject player1)), name = "player"} , 
+                           CPictureObject{picture = (scaleToObject tilePicture (platformNoDataObject (createPlatform (0,0)))), name = "tile"}]
             }
 
+scaleIO :: Float -> IO Picture -> IO Picture  
+scaleIO f pictureIO = do 
+ picture <- pictureIO
+ return (scale f f picture)
 
--- initialGameState :: GameState
--- initialGameState = CGameState
---   { player     = CPlayer { 
---         playerDataObject = CDataObject{
---             dataObjectLocation = (0, 0),
---             dataObjectSpeed = (0, 0),
---             dataObjectMass = 1,
---             bodyHitBox = CHitbox 
---                 (Circle (0, 0) 1)
---                 (Ethereal)
---         },
---         playerLives = (CLives 3)
---     }
---   , enemies    = []
---   , platforms  = []
---   , portals    = (Nothing, Nothing)  -- tijdelijke placeholder
---   , level      = Level1                           -- standaard level
---   , projectile = []
---   , time       = 0
---   , picturess   = playerPicture
---   }
+scaleToObject :: IO Picture -> DataObject -> IO Picture
+scaleToObject pictureIO object = do
+    picture <- pictureIO
+    let scaler = (getPictureScaler picture object)
+     in return (scale (fst scaler) (snd scaler) picture)
 
+getPictureScaler :: Picture -> DataObject -> Point
+getPictureScaler (Bitmap bitmapData) (CDataObject _ _ _ (CHitbox shape _)) = 
+ let devisorX = fst (getSize shape)
+     devisorY = snd (getSize shape)
+ in (\(a, b) -> (fromIntegral a / devisorX, fromIntegral b / devisorY)) (bitmapSize bitmapData)
+getPictureScaler _ _ = error "getPictureScaler error: Only use bitmaps!"
+
+getSize :: Shape -> Point
+getSize (Rectangle p1 p2) = (fst p2 - fst p1, snd p2 - snd p1)
+getSize (Circle p1 r) = (r, r)
+
+createPlatform :: Point -> Platform
+createPlatform point = CPlatformNormal (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-platformWidth / 2, -platformHeigt / 2)) (vectorAdd point (platformWidth / 2, platformHeigt / 2))) Physical))
