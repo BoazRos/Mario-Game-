@@ -9,7 +9,7 @@ import OurData
 import Impure
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
-import Pure (addSpeed, updateState)
+import Pure (addSpeed, updateState, updatePicture)
 
 _display = InWindow "Window" (800, 400) (300, 300)
 _color = makeColor 255 255 255 255  
@@ -35,5 +35,15 @@ updater :: Float -> GameState -> IO GameState
 updater dt gs = return (updateState gs {time = time gs + dt})
 --updater dt gs = return (updateState gs {player = (player gs){playerDataObject = (playerDataObject (player gs)){dataObjectSpeed = (_playerSpeed, 0)}} ,time = time gs + dt})
 
+-- screen :: GameState -> IO Picture
+-- screen gs = do 
+--     pi <- sequence (map (\(CPictureObject picture _) -> picture) (picturess gs))
+--     return (Pictures pi)
+
 screen :: GameState -> IO Picture
-screen gs = (picturess gs) 
+screen (CGameState player enemies platforms portals _ projectiles _ picturess) = do
+    pi <- sequence [(updatePicture (getPicture "player" picturess) (playerDataObject player))]
+    return (Pictures pi)
+
+getPicture :: String -> [PictureObject] -> IO Picture
+getPicture name pictures = picture (head (filter (\(CPictureObject picture picName) -> picName == name) pictures)) 

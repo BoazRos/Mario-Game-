@@ -26,15 +26,16 @@ import Graphics.Gloss (Point, Picture(Translate))
 updateState :: GameState ->  GameState
 updateState gs = gs{
   player = updatePlayer (player gs) gs,
-  picturess = updatePictures (picturess gs) (playerDataObject (player gs))
+  enemies = updateEnemies (enemies gs) gs,
+  platforms = updatePlatforms (platforms gs) gs,
+  portals = updatePortals (portals gs) gs,
+  projectiles = updateProjectiles (projectiles gs) gs
 }
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
 updatePlayer player@(CPlayer {playerDataObject = object}) gameState
   = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = playerHit player gameState}
-
-
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
 updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
@@ -88,15 +89,22 @@ headObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
 headObject CDataObject {bodyHitBox = (CHitbox (Rectangle (x1, _) (x2, y2)) _)}
   = ((x1 + x2)/2, y2)
 
+updatePlatforms :: [Platform] -> GameState -> [Platform]
+updatePlatforms ps gs = map (\x -> updatePlatform x gs) ps
 
-updatePortals :: (Portal, Portal) -> GameState -> (Portal, Portal)
+updatePlatform :: Platform -> GameState -> Platform
+updatePlatform p gs = p
+
+updatePortals :: (Maybe Portal, Maybe Portal) -> GameState -> (Maybe Portal, Maybe Portal)
 updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
 
 -- helper function for updatePortals
 -- Projectile updated upon collision not yet added
-updatePortal :: Portal -> GameState -> Portal
-updatePortal CPortal {portalDataObject = object, portalType} gameState
-  = CPortal {portalDataObject = updateDataObject object gameState, portalType}
+updatePortal :: Maybe Portal -> GameState -> Maybe Portal
+updatePortal = undefined
+-- Should be this but needs to best fixed to be mayb
+-- updatePortal (CPortal {portalDataObject = object, portalType} gameState)
+--   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
@@ -180,8 +188,8 @@ updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
 
-updatePictures :: IO Picture -> DataObject -> IO Picture
-updatePictures ioPic object = do
+updatePicture :: IO Picture -> DataObject -> IO Picture
+updatePicture ioPic object = do
    pic <- ioPic
    return (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
 
