@@ -152,13 +152,50 @@ checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
 
 -- The platform blocks the object, so we return the object with the modified speed
 blocks :: Platform -> DataObject -> DataObject
-blocks platform object | verticalBlock platform object = object {dataObjectSpeed = (0, ySpeed)}
-                       | otherwise                     = object {dataObjectSpeed = (xSpeed, 0)} 
+blocks platform object | verticalBlock platform object = if rightBlock platform object then object {dataObjectSpeed = (min 0 xSpeed, ySpeed)}
+                                                                                       else object {dataObjectSpeed = (max 0 xSpeed, ySpeed)}                               
+                       | otherwise                     = if topBlock platform object   then object {dataObjectSpeed = (xSpeed, min 0 ySpeed)} 
+                                                                                       else object {dataObjectSpeed = (xSpeed, max 0 ySpeed)}
   where (xSpeed, ySpeed) = dataObjectSpeed object
 
 -- Returns True if the platfrom blocks the object's vertical movement
 verticalBlock :: Platform -> DataObject -> Bool
-verticalBlock = undefined
+-- normal platform, object with circular hitbox
+verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
+              object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
+  = not ((oY - r) > trY || (oY + r) < blY)
+  where (pX, pY) = dataObjectLocation pObject
+        (oX, oY) = dataObjectLocation object
+-- breakable platform, object with circular hitbox
+verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
+              object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
+  = not ((oY - r) > trY || (oY + r) < blY)
+  where (pX, pY) = dataObjectLocation pObject
+        (oX, oY) = dataObjectLocation object
+-- Case: circle platform = error
+-- Case: rectangle object = andere berekenening
+
+-- Checks if the horizontal collsion between a platform and an object is caused by the platform being to the right of the object
+rightBlock :: Platform -> DataObject -> Bool
+rightBlock CPlatformNormal {platformNoDataObject = pObject} object
+  = pX > oX
+  where (pX, _) = dataObjectLocation pObject
+        (oX, _) = dataObjectLocation object
+rightBlock CPlatformBreakable {platformBrDataObject = pObject} object
+  = pX > oX
+  where (pX, _) = dataObjectLocation pObject
+        (oX, _) = dataObjectLocation object
+
+-- Checks if the vertical collsion between a platform and an object is caused by the platform being above the object
+topBlock :: Platform -> DataObject -> Bool
+topBlock CPlatformNormal {platformNoDataObject = pObject} object
+  = pY > oY
+  where (_, pY) = dataObjectLocation pObject
+        (_, oY) = dataObjectLocation object
+topBlock CPlatformBreakable {platformBrDataObject = pObject} object
+  = pY > oY
+  where (_, pY) = dataObjectLocation pObject
+        (_, oY) = dataObjectLocation object
 
 applyGravity :: DataObject -> DataObject
 applyGravity object@(CDataObject {dataObjectSpeed, dataObjectMass})
