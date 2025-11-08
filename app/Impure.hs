@@ -4,11 +4,16 @@ import Graphics.Gloss (Picture (Pictures, Bitmap), play, scale, Point, bitmapSiz
 import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
 import Pure
+import Data.Char (generalCategory)
 
 displayWidth = 800;
 displayHeight = 400;
-platformHeigt= 10
-platformWidth = 50
+
+generalSize = 1
+playerHeight = 40
+playerWidth = 20
+platformHeigt = 20 * generalSize
+platformWidth = 100 * generalSize 
 playerPicture = loadBMP "images/Mario.bmp"
 tilePicture = loadBMP "images/Tile.bmp"
 
@@ -17,9 +22,9 @@ initialGameState =
     let player1 = CPlayer
             { playerDataObject = CDataObject
                 { dataObjectLocation = (0, 0)
-                , dataObjectSpeed = (0, 0)
-                , dataObjectMass = 1
-                , bodyHitBox = CHitbox (Rectangle (-10, -20) (10, 20)) Physical
+                , dataObjectSpeed = (0, 30)
+                , dataObjectMass = 0.1
+                , bodyHitBox = CHitbox (Rectangle (-10, 25) (10, 35)) Physical
                 }
             , playerLives = intToLives 3
             }
@@ -86,7 +91,7 @@ getPictureScaler :: Picture -> DataObject -> Point
 getPictureScaler (Bitmap bitmapData) (CDataObject _ _ _ (CHitbox shape _)) = 
  let devisorX = fst (getSize shape)
      devisorY = snd (getSize shape)
- in (\(a, b) -> (fromIntegral a / devisorX, fromIntegral b / devisorY)) (bitmapSize bitmapData)
+ in (\(a, b) -> ((devisorX /fromIntegral a), (devisorY / fromIntegral b))) (bitmapSize bitmapData)
 getPictureScaler _ _ = error "getPictureScaler error: Only use bitmaps!"
 
 getSize :: Shape -> Point
@@ -94,4 +99,6 @@ getSize (Rectangle p1 p2) = (fst p2 - fst p1, snd p2 - snd p1)
 getSize (Circle p1 r) = (r, r)
 
 createPlatform :: Point -> Platform
-createPlatform point = CPlatformNormal (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-platformWidth / 2, -platformHeigt / 2)) (vectorAdd point (platformWidth / 2, platformHeigt / 2))) Physical))
+createPlatform point = CPlatformNormal 
+ (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-platformWidth / 2, -platformHeigt / 2)) 
+                                            (vectorAdd point (platformWidth / 2, platformHeigt / 2))) Physical))

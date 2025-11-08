@@ -21,13 +21,13 @@ main :: IO ()
 --main = do
 -- gs <- (updater 0 _initialGameState)
 -- print (player gs)
-main = playIO _display _color 10 _initialGameState screen eventHandler updater
+main = playIO _display _color 20 _initialGameState screen eventHandler updater
 
 eventHandler :: Event -> GameState -> IO GameState
 eventHandler (EventKey (Char d) Down _ _) gs = 
     let p = player gs 
         object = playerDataObject p        
-        np = p{playerDataObject = addSpeed object (0, _playerSpeed)}
+        np = p{playerDataObject = addSpeed object (_playerSpeed, 0)}
     in return gs{ player = np }
 eventHandler _ gs = return gs;
 
@@ -41,8 +41,10 @@ updater dt gs = return (updateState gs {time = time gs + dt})
 --     return (Pictures pi)
 
 screen :: GameState -> IO Picture
-screen (CGameState player enemies platforms portals _ projectiles _ picturess) = mergePictures [updatePicture (getPicture "player" picturess) (playerDataObject player), 
- mergePictures (map (\x -> getPicturePlatform x  picturess) platforms)]
+screen (CGameState player enemies platforms portals _ projectiles _ picturess) = 
+    mergePictures [updatePicture (getPicture "player" picturess) (playerDataObject player), 
+    mergePictures (map (\x -> getPicturePlatform x  picturess) platforms)
+    ]
 
 mergePictures :: [IO Picture] -> IO Picture
 mergePictures list = do
