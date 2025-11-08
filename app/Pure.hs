@@ -89,22 +89,34 @@ updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 g
 -- helper function for updatePortals
 -- Projectile updated upon collision not yet added
 updatePortal :: Maybe Portal -> GameState -> Maybe Portal
-updatePortal = undefined
--- Should be this but needs to best fixed to be mayb
--- updatePortal (CPortal {portalDataObject = object, portalType} gameState)
---   = CPortal {portalDataObject = updateDataObject object gameState, portalType}
+updatePortal Nothing gameState = Nothing
+updatePortal (Just (CPortal {portalDataObject = object, portalType})) gameState
+  = Just (CPortal {portalDataObject = updateDataObject object gameState, portalType})
+
+-- Takes a list of all projectiles and the game state and returns Just the location of the new portal
+-- if a new portal must be created and Nothing if not
+newPortal :: [Projectile] -> GameState -> Maybe Point
+newPortal projectiles gameState = undefined
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
 
 updateProjectiles :: [Projectile] -> GameState -> [Projectile]
-updateProjectiles ps gameState = map (\x -> updateProjectile x gameState) ps
+updateProjectiles ps gameState
+  = filter (\x -> not (checkProjectileBlock x gameState)) (map (\x -> updateProjectile x gameState) ps)
 
 --helper function for updateProjectiles
 -- Projectile updated upon collision not yet added
 updateProjectile :: Projectile -> GameState -> Projectile
 updateProjectile CProjectile {projectileDataObject = object, projectileType} gameState
   = CProjectile {projectileDataObject = updateDataObject object gameState, projectileType}
+
+-- Returns True if the projectile blocked by certain physical objects
+checkProjectileBlock :: Projectile -> GameState -> Bool
+checkProjectileBlock (CProjectile object Portal) CGameState {enemies, platforms}
+  = (collisionEnemies object enemies /= []) && (collisionPlatforms object platforms /= [])
+checkProjectileBlock (CProjectile object Bullet) CGameState {player, platforms}
+  = (collisionPlayer object player /= Nothing) && (collisionPlatforms object platforms /= [])
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -137,15 +149,15 @@ vectorMult (x, y) n = (x*n, y*n)
 
 -- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
-updateSpeed object gameState = dataObjectSpeed (checkBlocked (applyGravity (applyResistance object)) gameState)
+updateSpeed object gameState = dataObjectSpeed (checkBlockedPlatforms (applyGravity (applyResistance object)) gameState)
 
--- Checks if an object is blocked by other objects, and updates speed accordingly
-checkBlocked :: DataObject -> GameState -> DataObject
-checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
+-- Checks if an object is blocked by platforms, and updates speed accordingly
+checkBlockedPlatforms :: DataObject -> GameState -> DataObject
+checkBlockedPlatforms object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
   = foldr blocks object platformsHit
     where platformsHit = collisionPlatforms object (platforms gameState)
 
--- The platform blocks the object, so we return the object with the modified speed
+-- The platform hits the object, so we return the object with the modified speed if the object is blocked
 blocks :: Platform -> DataObject -> DataObject
 -- if the platform is ethereal, the platform does not block the object
 blocks CPlatformNormal {platformNoDataObject = CDataObject {bodyHitBox = CHitbox _ Ethereal}} object = object
