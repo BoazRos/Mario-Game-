@@ -33,7 +33,7 @@ updateEnemy :: Enemy -> GameState -> Enemy
 updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
   = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
 
--- check if the player has been hit, and update their lives accordingly
+-- check if the player has been hit by an enemy, and update their lives accordingly
 playerHit :: Player -> GameState -> Lives
 playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) gameState@(CGameState {enemies})
   | collidedEnemies == [] = lives
@@ -43,7 +43,19 @@ playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) game
         f enemy hp | playerOuch player enemy = lives - (CLives 1)
                    | otherwise               = lives
 
--- check if an enemy has been hit, and update their lives accordingly
+-- checks if the player has been hit by a bullet, and update their lives accordingly
+playerShot :: Player -> GameState -> Lives
+playerShot player@(CPlayer {playerDataObject = CDataObject {bodyHitBox = CHitbox _ plHbType}, playerLives = lives}) gameState@(CGameState {projectiles})
+  = foldr bulletHit lives (onlyBullets projectiles)
+  -- BulletHit :: Projectile -> Lives -> Lives
+    where bulletHit pr@(CProjectile {projectileDataObject = CDataObject {bodyHitBox = CHitbox _ prHbType}}) li | plHbType /= Ethereal && 
+                                                                                                                 prHbType /= Ethereal &&
+                                                                                                                 collisionPlayer (projectileDataObject pr) player == Just player
+                                                                                                                  = li - (CLives 1)
+                                                                                                               | otherwise
+                                                                                                                  = li 
+
+-- check if an enemy has been hit by a player, and update their lives accordingly
 enemyHit :: Enemy -> GameState -> Lives
 enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}) gameState@(CGameState {player})
   | collidedPlayer == Nothing = lives
@@ -100,12 +112,24 @@ updatePortal (Just (CPortal {portalDataObject = object})) gameState
   = Just (CPortal {portalDataObject = updateDataObject object gameState})
 
 -- Takes a list of all projectiles and the gamestate and returns a list of Just the new portals
--- We remove all Nothings from the list
+-- We remove all Nothings from the returned list and we remove all bullets from the projectile input list
 newPortals :: [Projectile] -> GameState -> [Maybe Portal]
-newPortals projectiles gameState = filter (/= Nothing) (map f projectiles)
+newPortals projectiles gameState = filter (/= Nothing) (map f (onlyPProjectile projectiles))
   where f projectile@(CProjectile {projectileDataObject = CDataObject {dataObjectLocation}})
           | checkProjectileBlock projectile gameState = Just (makePortal dataObjectLocation)
           | otherwise                                 = Nothing
+
+-- Takes a list of projectiles and returns only the portal projectiles
+onlyPProjectile :: [Projectile] -> [Projectile]
+onlyPProjectile ps = filter isPortal ps
+  where isPortal CProjectile {projectileType = Portal} = True
+        isPortal CProjectile {projectileType = Bullet} = False
+
+-- Takes a list of projectiles and returns only the bullets
+onlyBullets :: [Projectile] -> [Projectile]
+onlyBullets ps = filter isBullet ps
+  where isBullet CProjectile {projectileType = Bullet} = True
+        isBullet CProjectile {projectileType = Portal} = False
 
 -- Makes a portal at the given point
 makePortal :: Point -> Portal
