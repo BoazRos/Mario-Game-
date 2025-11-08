@@ -74,7 +74,7 @@ newtype Lives = CLives Int
 
 instance Num Lives where
     (CLives i1) - (CLives i2) | (i1 - i2) >= 0 = CLives (i1 - i2)
-                              | otherwise      = CLives 0 -- the amount of lives cannot be negative         
+                              | otherwise      = CLives 0 -- the amount of lives cannot be negative   
 
 intToLives :: Int -> Lives
 intToLives x 

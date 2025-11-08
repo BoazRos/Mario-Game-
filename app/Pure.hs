@@ -126,7 +126,7 @@ updateDataObject object@(CDataObject
   { dataObjectLocation  = location,
     dataObjectSpeed     = speed,
     dataObjectMass      = mass, 
-    bodyHitBox
+    bodyHitBox          = hitbox
   })
   gameState
   = 
@@ -134,7 +134,7 @@ updateDataObject object@(CDataObject
     dataObjectLocation  = updateLocation object gameState,
     dataObjectSpeed     = updateSpeed object gameState,
     dataObjectMass      = updateMass object gameState, 
-    bodyHitBox
+    bodyHitBox          = updateHitbox object
               }
 
 --helper function for updateDataObject
@@ -171,7 +171,7 @@ verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
-  = not ((oY - r) > trY || (oY + r) < blY)
+  = not ((oY - r) < trY) && not ((oY + r) > blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
 -- breakable platform, object with circular hitbox
@@ -239,6 +239,13 @@ addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed obje
 updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
   = dataObjectMass
+
+-- update the hitbox by making the middle of the hitbox the location 
+updateHitbox :: DataObject -> Hitbox
+updateHitbox CDataObject {bodyHitBox = CHitbox (Circle m r) t, dataObjectLocation = location}
+  = CHitbox (Circle location r) t
+updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectLocation = location}
+  = CHitbox (Rectangle (vectorAdd p1 location) (vectorAdd p2 location)) t
 
 updatePicture :: IO Picture -> DataObject -> IO Picture
 updatePicture ioPic object = do
