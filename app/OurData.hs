@@ -32,7 +32,7 @@ data Platform = CPlatformBreakable {
     platformLives           :: Lives
 } | CPlatformNormal {
     platformNoDataObject    :: DataObject
-} deriving (Show)
+} deriving (Show, Eq)
 
 -- There will be two portal types, between which you can teleport
 data Portal = CPortal {
