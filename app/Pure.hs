@@ -84,19 +84,32 @@ updatePlatform :: Platform -> GameState -> Platform
 updatePlatform p gs = p
 
 updatePortals :: (Maybe Portal, Maybe Portal) -> GameState -> (Maybe Portal, Maybe Portal)
-updatePortals (p1, p2) gameState = (updatePortal p1 gameState, updatePortal p2 gameState)
+updatePortals portals gameState = addPortals newPs portals
+  where newPs = newPortals (projectiles gameState) gameState
 
--- helper function for updatePortals
--- Projectile updated upon collision not yet added
+addPortals :: [Maybe Portal] -> (Maybe Portal, Maybe Portal) -> (Maybe Portal, Maybe Portal)
+addPortals newPs oldPs = foldr addPortal oldPs newPs
+
+addPortal :: Maybe Portal -> (Maybe Portal, Maybe Portal) -> (Maybe Portal, Maybe Portal)
+addPortal newP (oldP, olderP) = (newP, oldP)
+
+-- Updating individual portals seems unnecessary, therefore this function is never called
 updatePortal :: Maybe Portal -> GameState -> Maybe Portal
-updatePortal Nothing gameState = Nothing
-updatePortal (Just (CPortal {portalDataObject = object, portalType})) gameState
-  = Just (CPortal {portalDataObject = updateDataObject object gameState, portalType})
+updatePortal Nothing gameState = Nothing                              
+updatePortal (Just (CPortal {portalDataObject = object})) gameState
+  = Just (CPortal {portalDataObject = updateDataObject object gameState})
 
--- Takes a list of all projectiles and the game state and returns Just the location of the new portal
--- if a new portal must be created and Nothing if not
-newPortal :: [Projectile] -> GameState -> Maybe Point
-newPortal projectiles gameState = undefined
+-- Takes a list of all projectiles and the gamestate and returns a list of Just the new portals
+-- We remove all Nothings from the list
+newPortals :: [Projectile] -> GameState -> [Maybe Portal]
+newPortals projectiles gameState = filter (/= Nothing) (map f projectiles)
+  where f projectile@(CProjectile {projectileDataObject = CDataObject {dataObjectLocation}})
+          | checkProjectileBlock projectile gameState = Just (makePortal dataObjectLocation)
+          | otherwise                                 = Nothing
+
+-- Makes a portal at the given point
+makePortal :: Point -> Portal
+makePortal p = CPortal {portalDataObject = CDataObject {dataObjectLocation = p, dataObjectSpeed = (0,0), dataObjectMass = 0, bodyHitBox = (CHitbox (Circle p 10) Ethereal)}}
 
 chooseLevel :: Level -> GameState
 chooseLevel = undefined
