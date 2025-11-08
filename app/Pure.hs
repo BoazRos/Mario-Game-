@@ -158,8 +158,12 @@ checkBlocked object@(CDataObject {dataObjectSpeed, dataObjectMass}) gameState
   = foldr blocks object platformsHit
     where platformsHit = collisionPlatforms object (platforms gameState)
 
--- The platform blocks the object, so we return the object with the modified speed
+-- The platform hits the object, so we return the object with the modified speed if the object is blocked
 blocks :: Platform -> DataObject -> DataObject
+-- if either the platfrom or the obejct are ethereal, the platform does not block the object
+blocks CPlatformNormal {platformNoDataObject = CDataObject {bodyHitBox = CHitbox _ Ethereal}} object = object
+blocks _ object@(CDataObject {bodyHitBox = CHitbox _ Ethereal})                                      = object
+-- if both are physical, then the object is blocked by the platform
 blocks platform object | verticalBlock platform object = if rightBlock platform object then object {dataObjectSpeed = (min 0 xSpeed, ySpeed)}
                                                                                        else object {dataObjectSpeed = (max 0 xSpeed, ySpeed)}                               
                        | otherwise                     = if topBlock platform object   then object {dataObjectSpeed = (xSpeed, min 0 ySpeed)} 
@@ -171,13 +175,13 @@ verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
-  = not ((oY - r) < trY) && not ((oY + r) > blY)
+  = ((oY - r) < trY) && ((oY + r) > blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
 -- breakable platform, object with circular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (blX, blY) (trX, trY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Circle (mX, mY) r) _})
-  = not ((oY - r) > trY || (oY + r) < blY)
+  = ((oY - r) < trY) && ((oY + r) > blY)
   where (pX, pY) = dataObjectLocation pObject
         (oX, oY) = dataObjectLocation object
 -- circualr normal platform = error
@@ -191,11 +195,11 @@ verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {b
 -- normal platform, object with rectangular hitbox
 verticalBlock CPlatformNormal {platformNoDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
-  = not (oblY > ptrY || otrY < pblY)
+  = (oblY < ptrY) && (otrY > pblY)
 -- breakable platform, object with rectangular hitbox
 verticalBlock CPlatformBreakable {platformBrDataObject = pObject@(CDataObject {bodyHitBox = CHitbox (Rectangle (pblX, pblY) (ptrX, ptrY)) _})}
               object@(CDataObject {bodyHitBox = CHitbox (Rectangle (oblX, oblY) (otrX, otrY)) _})
-  = not (oblY > ptrY || otrY < pblY)
+  = (oblY < ptrY) && (otrY > pblY)
 
 
 -- Checks if the horizontal collsion between a platform and an object is caused by the platform being to the right of the object
@@ -294,13 +298,10 @@ objectHit :: DataObject -> DataObject -> Bool
 objectHit CDataObject {bodyHitBox = b1} CDataObject {bodyHitBox = b2}
   = collisionHit b1 b2
 
--- if one or both of the hitboxes are ethereal, there can never be a collision
 -- if the hitboxes are the exact same, they are the same object and an object never collides with itself
 collisionHit :: Hitbox -> Hitbox -> Bool
-collisionHit b1@(CHitbox _ type1) b2@(CHitbox _ type2) | type1 == Ethereal = False
-                                                       | type2 == Ethereal = False
-                                                       | b1 == b2          = False
-                                                       | otherwise         = collisionHit' b1 b2
+collisionHit b1 b2 | b1 == b2          = False
+                  | otherwise         = collisionHit' b1 b2
 
 collisionHit' :: Hitbox -> Hitbox -> Bool
 collisionHit' (CHitbox (Circle p1 r1) _) (CHitbox (Circle p2 r2) _) = ((distance p1 p2) - (r1 + r2)) < 0
