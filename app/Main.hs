@@ -20,7 +20,7 @@ _color = makeColor 255 255 255 255
 _playerSpeed = 5
 _playerSpeedHorizontal = (_playerSpeed, 0)
 _playerSpeedVertical = (0, _playerSpeed * 50)
-_begintext = " Thank for playing our Mario game. We hope you enjoy"
+_begintext = "Thank for playing our Mario game. We hope you enjoy! \nCONTROLS:\nW:     Jump\nA:     Move left\nD:     Move right\nSPACE: Pauses the game\nR:     Resets the game\nESC:   Closes the game"
 
 main :: IO ()
 main = do

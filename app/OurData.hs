@@ -89,7 +89,6 @@ instance Num Lives where
                               | otherwise      = CLives 0 -- the amount of lives cannot be negative   
     fromInteger i           = CLives (fromInteger i)
 
-
 intToLives :: Int -> Lives
 intToLives x 
  | x <= 0 = CLives 0 -- the amount of lives cannot be negative
@@ -104,7 +103,7 @@ data ProjectileType = Portal | Bullet
 data PortalType = PortalA | PortalB
  deriving (Eq, Show)
 
-data HitboxType = Physical | Ethereal -- Physical hitboxes collide with every pther object while Ethereal hitboxes can pass through other Ethereal objects
+data HitboxType = Physical | Ethereal -- Physical hitboxes collide with every other object while Ethereal hitboxes can pass through other Ethereal objects
  deriving (Eq, Show)
 
 data Hitbox = CHitbox Shape HitboxType
@@ -113,12 +112,3 @@ data Hitbox = CHitbox Shape HitboxType
 data Shape = Circle Point Float | Rectangle Point Point
  deriving (Eq, Show)
 -- Float = Radius and Point Point = bottom left, top right
-
-{-
-class IsObject a where
- getPosition :: a -> Point
- move :: a -> Point -> a
- applyGravity :: a -> a
- isGrounded :: a -> GroundStatus
- getCollisions :: a -> [a]
--}

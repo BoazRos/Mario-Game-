@@ -37,14 +37,18 @@ flagWidth = 20 * generalSize
 --         }
 
 initialGameState :: StdGen -> GameState
-initialGameState gen = let (pX, g1)  = randomR (-200, 200) gen
-                           (e1x, g2) = randomR (0, 800) g1
-                           (e2x, _) = randomR (800, 1600) g2
+initialGameState gen = let (pX, g1)  = randomR (-200, 200)  gen
+                           (e1x, g2) = randomR (0, 800)     g1
+                           (e2x, g3) = randomR (800, 1600)  g2
+                           (e3x, g4) = randomR (1200, 2000) g3
+                           (p1x, g5) = randomR (-20, 50)    g4
+                           (p2x, g6) = randomR (800, 1500)  g5
+                           (p3x, g7) = randomR (800, 1500)  g6
     in
     CGameState
         { player      = createPlayer (pX, 20)
-        , enemies     = [createEnemy (e1x, 20) EnemyA, createEnemy (e2x, 20) EnemyA, createEnemy (1005, 20) EnemyA]
-        , platforms   = [createPlatform (20,20), createPlatform (1000,10), createPlatform (1100,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
+        , enemies     = [createEnemy (e1x, 20) EnemyA, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA]
+        , platforms   = [createPlatform (p1x,20), createPlatform (p2x,10), createPlatform (p3x,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , portals     = (Nothing, Nothing)
         , level       = Level1
         , projectiles = []
@@ -53,7 +57,7 @@ initialGameState gen = let (pX, g1)  = randomR (-200, 200) gen
         , deltaTime   = 0
         , pressedKeys = []
         , paused      = False
-        , flag        = createFlag (300, -100 + flagHeight / 2)
+        , flag        = createFlag (1800, -100 + flagHeight / 2)
         }
 
 scaleToObject :: Picture -> DataObject -> Picture
