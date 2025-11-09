@@ -22,6 +22,7 @@ import Impure
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
 import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
+import System.IO.Dialogue
 
 _screenWidth = 800
 _screenHeight = 400

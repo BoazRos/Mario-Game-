@@ -34,7 +34,7 @@ initialGameState :: GameState
 initialGameState = 
     CGameState
         { player      = createPlayer (0, 50)
-        , enemies     = []--[createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
+        , enemies     = [] --[createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
         , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , portals     = (Nothing, Nothing)
         , level       = Level1

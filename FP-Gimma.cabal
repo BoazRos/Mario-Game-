@@ -67,7 +67,7 @@ executable FP-Gimma
     -- other-extensions:
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.18.3.0, gloss, mtl
+    build-depends:    base ^>=4.18.3.0, gloss, mtl, dialogue
 
     -- Directories containing source files.
     hs-source-dirs:   app
