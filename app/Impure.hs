@@ -10,7 +10,9 @@ displayHeight = 400;
 
 generalSize     = 2
 playerHeight    = 20 * generalSize
-playerWidth     = 10 * generalSize 
+playerWidth     = 10 * generalSize
+playerAnimationWidth = 50 * generalSize
+playerAnimationHeight = 50 * generalSize
 enemyHeight     = 20 * generalSize
 enemyWidth      = 10 * generalSize
 platformHeight  = 10 * generalSize
@@ -81,6 +83,10 @@ createBigFloor point = [createFloor (x * floorWidth + fst point, snd point) | x 
 createFlag :: Point -> Flag
 createFlag point = CFlag (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-flagWidth / 2, -flagHeight / 2)) 
   (vectorAdd point (flagWidth / 2, flagHeight/ 2))) Physical)) False
+
+createPlayerA :: Point -> Player
+createPlayerA point = CPlayer (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-playerAnimationWidth / 2, -playerAnimationHeight / 2)) 
+  (vectorAdd point (playerAnimationWidth/ 2, playerAnimationHeight / 2))) Physical)) 2 0
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)

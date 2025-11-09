@@ -54,19 +54,19 @@ main = do
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
            , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
            , CPictureObject { picture = scaleToObject (flagPic) (flagDataObject (createFlag (0, 0))), name = "flag"}
-           , CPictureObject { picture = scaleToObject (playerPic1) (playerDataObject (createPlayer (0, 0))), name = "player1" }
-           , CPictureObject { picture = scaleToObject (playerPic2) (playerDataObject (createPlayer (0, 0))), name = "player2" }
-           , CPictureObject { picture = scaleToObject (playerPic3) (playerDataObject (createPlayer (0, 0))), name = "player3" }
-           , CPictureObject { picture = scaleToObject (playerPic4) (playerDataObject (createPlayer (0, 0))), name = "player4" }
-           , CPictureObject { picture = scaleToObject (playerPic5) (playerDataObject (createPlayer (0, 0))), name = "player5" }
-           , CPictureObject { picture = scaleToObject (playerPic6) (playerDataObject (createPlayer (0, 0))), name = "player6" }
-           , CPictureObject { picture = scaleToObject (playerPic7) (playerDataObject (createPlayer (0, 0))), name = "player7" }
-           , CPictureObject { picture = scaleToObject (playerPic8) (playerDataObject (createPlayer (0, 0))), name = "player8" }
-           , CPictureObject { picture = scaleToObject (playerPic9) (playerDataObject (createPlayer (0, 0))), name = "player9" }
-           , CPictureObject { picture = scaleToObject (playerPic10) (playerDataObject (createPlayer (0, 0))), name = "player10" }
-           , CPictureObject { picture = scaleToObject (playerPic11) (playerDataObject (createPlayer (0, 0))), name = "player11" }
-           , CPictureObject { picture = scaleToObject (playerPic12) (playerDataObject (createPlayer (0, 0))), name = "player12" }
-           , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayer (0, 0))), name = "player13" }
+           , CPictureObject { picture = scaleToObject (playerPic1) (playerDataObject (createPlayerA (0, 0))), name = "player1" }
+           , CPictureObject { picture = scaleToObject (playerPic2) (playerDataObject (createPlayerA (0, 0))), name = "player2" }
+           , CPictureObject { picture = scaleToObject (playerPic3) (playerDataObject (createPlayerA (0, 0))), name = "player3" }
+           , CPictureObject { picture = scaleToObject (playerPic4) (playerDataObject (createPlayerA (0, 0))), name = "player4" }
+           , CPictureObject { picture = scaleToObject (playerPic5) (playerDataObject (createPlayerA (0, 0))), name = "player5" }
+           , CPictureObject { picture = scaleToObject (playerPic6) (playerDataObject (createPlayerA (0, 0))), name = "player6" }
+           , CPictureObject { picture = scaleToObject (playerPic7) (playerDataObject (createPlayerA (0, 0))), name = "player7" }
+           , CPictureObject { picture = scaleToObject (playerPic8) (playerDataObject (createPlayerA (0, 0))), name = "player8" }
+           , CPictureObject { picture = scaleToObject (playerPic9) (playerDataObject (createPlayerA (0, 0))), name = "player9" }
+           , CPictureObject { picture = scaleToObject (playerPic10) (playerDataObject (createPlayerA (0, 0))), name = "player10" }
+           , CPictureObject { picture = scaleToObject (playerPic11) (playerDataObject (createPlayerA (0, 0))), name = "player11" }
+           , CPictureObject { picture = scaleToObject (playerPic12) (playerDataObject (createPlayerA (0, 0))), name = "player12" }
+           , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayerA (0, 0))), name = "player13" }
            ]
 
     writeFile "enjoy.txt" _begintext 
