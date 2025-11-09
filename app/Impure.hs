@@ -64,7 +64,7 @@ getPictureScaler _ _ = error "getPictureScaler error: Only use bitmaps!"
 
 getSize :: Shape -> Point
 getSize (Rectangle p1 p2) = (fst p2 - fst p1, snd p2 - snd p1)
-getSize (Circle p1 r) = (r, r)
+getSize (Circle _ r) = (r, r)
 
 
 -- Create functions create a new instance of the objects in the game
