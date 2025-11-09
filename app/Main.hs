@@ -49,7 +49,6 @@ main = do
     playerPic13    <- loadBMP "images/default dance/d13.bmp"
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
-<<<<<<< HEAD
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
            , CPictureObject { picture = scaleToObject (tilePic) (platformNoDataObject (createPlatform (0, 0))), name = "tile" }
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
@@ -68,13 +67,6 @@ main = do
            , CPictureObject { picture = scaleToObject (playerPic11) (playerDataObject (createPlayer (0, 0))), name = "player11" }
            , CPictureObject { picture = scaleToObject (playerPic12) (playerDataObject (createPlayer (0, 0))), name = "player12" }
            , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayer (0, 0))), name = "player13" }
-=======
-           , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject     (createPlayer   (0, 0))),         name = "player" }
-           , CPictureObject { picture = scaleToObject (tilePic)   (platformNoDataObject (createPlatform (0, 0))),         name = "tile" }
-           , CPictureObject { picture = scaleToObject (floorPic)  (platformNoDataObject (createFloor    (0, 0))),         name = "floor" }
-           , CPictureObject { picture = scaleToObject (enemyPic)  (enemyDataObject      (createEnemy    (0, 0) EnemyA)),  name = "enemy" }
-           , CPictureObject { picture = scaleToObject (flagPic)   (flagDataObject       (createFlag     (0, 0))),         name = "flag"}
->>>>>>> eb3dbfe27befd9b7c3c0a0974f45c9023dbe309b
            ]
 
     writeFile "enjoy.txt" _begintext 
