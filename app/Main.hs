@@ -10,7 +10,7 @@ import OurData
 import Impure
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
-import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
+import Pure
 import System.Random
 
 _screenWidth = 800
@@ -56,7 +56,7 @@ winOverlay CGameState{flag = CFlag{reached = r}}
 
 eventHandler :: Event -> GameState -> GameState
 eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs = gs {paused = not (paused gs)}
-eventHandler (EventKey (Char 'r') Down _ _) gs = initialGameState{picturess = (picturess gs)}
+eventHandler (EventKey (Char 'r') Down _ _) gs = (initialGameState gen){picturess = (picturess gs)}
 eventHandler (EventKey (Char c) Down _ _) gs =
   gs { pressedKeys = c : pressedKeys gs }
 eventHandler (EventKey (Char c) Up _ _) gs =

@@ -3,19 +3,6 @@ module Impure where
 import Graphics.Gloss (Picture (Pictures, Bitmap), play, scale, Point, bitmapSize, BitmapData)
 import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
-    ( intToLives,
-      DataObject(..),
-      Enemy(CEnemy, enemyLives, enemyDataObject, enemyType),
-      EnemyType(EnemyB, EnemyA),
-      GameState(..),
-      Hitbox(CHitbox),
-      HitboxType(Physical),
-      Level(Level1),
-      Platform(CPlatformNormal, platformNoDataObject),
-      Player(..),
-      Shape(..),
-      PictureObject(CPictureObject, name, picture),
-      Player)
 import System.Random
 
 displayWidth = 800;
@@ -51,8 +38,8 @@ flagWidth = 20 * generalSize
 
 initialGameState :: StdGen -> GameState
 initialGameState gen = let (pX, g1)  = randomR (-200, 200) gen
-                           (e1x, g2) = randomR (0, 400) g1
-                           (e2x, _) = randomR (200, 600) g2
+                           (e1x, g2) = randomR (0, 800) g1
+                           (e2x, _) = randomR (800, 1600) g2
     in
     CGameState
         { player      = createPlayer (pX, 20)

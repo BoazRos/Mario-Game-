@@ -17,7 +17,7 @@ gen = mkStdGen 1
 
 updateState :: GameState -> GameState
 updateState gs 
- | checkDeath gs = initialGameState{picturess = (picturess gs)}
+ | checkDeath gs = (initialGameState gen){picturess = (picturess gs)}
  | otherwise = gs{
   player      = updatePlayer      (player gs)       gs,
   enemies     = updateEnemies     (enemies gs)      gs,
