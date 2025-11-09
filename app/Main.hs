@@ -49,7 +49,13 @@ main = do
     let initialGS = initialGameState{picturess = pictures}
     play _display _color 30 initialGS screen eventHandler updater
 
+pauseOverlay :: GameState -> [Picture]
+pauseOverlay gs
+  | paused gs = [Translate (-50) 0 $ Scale 0.3 0.3 $ Color red $ Text "PAUSED"]
+  | otherwise = []
+
 eventHandler :: Event -> GameState -> GameState
+eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs = gs {paused = not (paused gs)}
 eventHandler (EventKey (Char c) Down _ _) gs =
   gs { pressedKeys = c : pressedKeys gs }
 eventHandler (EventKey (Char c) Up _ _) gs =
@@ -57,7 +63,9 @@ eventHandler (EventKey (Char c) Up _ _) gs =
 eventHandler _ gs = gs
 
 updater :: Float -> GameState -> GameState
-updater dt gs = (updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt})
+updater dt gs 
+ | (paused gs) = gs
+ | otherwise = (updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt})
 
 updatePlayerSpeed :: GameState -> GameState
 updatePlayerSpeed gs = foldl updateSpeedChar gs (pressedKeys gs) 
@@ -79,15 +87,16 @@ updateSpeedChar gs@(CGameState { player }) c =
       in gs { player = newPlayer }
 
 screen :: GameState -> Picture
-screen gs =
+screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectLocation = location}}} =
     let (mx, my) = dataObjectLocation (playerDataObject (player gs))
         camX = - mx
         camY = - my
     in translate camX camY $ Pictures
-        [ getPicture "background" picturess'
+        [ Translate (fst location) (snd location) (getPicture "background" picturess')
         , updatePicture (getPicture "player" picturess') (playerDataObject (player gs))
         , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
         , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
+        , Translate (fst location) (snd location) (Pictures (pauseOverlay gs))
         ]
   where
     picturess' = picturess gs

@@ -14,7 +14,8 @@ data GameState = CGameState {
     time        :: Time,
     picturess   :: [PictureObject],
     deltaTime   :: Time,
-    pressedKeys :: [Char]
+    pressedKeys :: [Char],
+    paused      :: Bool 
 }
 
 data Player = CPlayer {
