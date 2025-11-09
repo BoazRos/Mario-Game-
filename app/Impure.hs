@@ -33,7 +33,7 @@ initialGameState gen = let (pX, g1)  = randomR (-200, 200)  gen
     in
     CGameState
         { player      = createPlayer (pX, 20)
-        , enemies     = [createEnemy (e1x, 20) EnemyA, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA]
+        , enemies     = [createEnemy (e1x, 20) EnemyB, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA]
         , platforms   = [createPlatform (p1x,20), createPlatform (p2x,10), createPlatform (p3x,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , time        = 0
         , picturess   = []
