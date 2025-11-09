@@ -15,13 +15,14 @@ data GameState = CGameState {
     picturess   :: [PictureObject],
     deltaTime   :: Time,
     pressedKeys :: [Char],
-    paused      :: Bool 
+    paused      :: Bool,
+    flag        :: Flag
 }
 
 data Player = CPlayer {
     playerDataObject    :: DataObject,
     playerLives         :: Lives,
-    playerInvisTime     :: Time
+    playerInvinTime     :: Time
 } deriving (Show, Eq)
 
 data Enemy = CEnemy {
@@ -61,6 +62,10 @@ data DataObject = CDataObject {
 data PictureObject = CPictureObject{
     picture :: Picture,
     name :: String
+}
+
+data Flag = CFlag {
+    flagDataObject :: DataObject
 }
 
 -- Speed is a point that represents a vector
