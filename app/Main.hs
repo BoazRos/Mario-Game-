@@ -69,7 +69,7 @@ main = do
            , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayerA (0, 0))), name = "player13" }
            ]
 
-    writeFile "enjoy.txt" _begintext 
+    writeFile "README.txt" _begintext 
     let initialGS = (initialGameState gen) {picturess = pictures}
     play _display _color 60 initialGS screen eventHandler updater
 
