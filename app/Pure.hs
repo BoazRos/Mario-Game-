@@ -53,12 +53,12 @@ enemyBehave :: Enemy -> GameState -> Enemy
 -- EnemyA just moves left
 enemyBehave enemy@(CEnemy ob@(CDataObject {dataObjectSpeed = speed}) EnemyA _) gs
   = enemy {enemyDataObject = ob {dataObjectSpeed = moveLeft speed}}
-    where moveLeft (x,y) = (-100, y)
+    where moveLeft (x,y) = (-80, y)
 -- enemyB jumps and moves left
 enemyBehave enemy@(CEnemy ob@(CDataObject {dataObjectSpeed = speed}) EnemyB _) gs
   = enemy {enemyDataObject = ob {dataObjectSpeed = move speed}}
-    where move (x, 0) = (-25, 200)
-          move (x, y) = (-25, y)
+    where move (x, 0) = (-75, 200)
+          move (x, y) = (-75, y)
 
 -- check if the player has been hit by an enemy, and update their lives accordingly
 -- additionaly, when hit the invinTime will be updated so the player gets time where they are immune to damage
