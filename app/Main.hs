@@ -98,7 +98,7 @@ eventHandler _ gs
 
 --Updates the gamestate after every frame
 updater :: Float -> GameState -> GameState
-updater dt gs@CGameState{flag = CFlag{reached = r}}
+updater dt gs
  | paused gs = gs
  | otherwise = updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt}
 
@@ -146,7 +146,7 @@ getPlayerPictureName CGameState{time = t, flag = CFlag{reached = r}}
  | otherwise = "player"
  
 getPicture :: String -> [PictureObject] -> Picture
-getPicture name pictures = picture (head (filter (\(CPictureObject picture picName) -> picName == name) pictures)) 
+getPicture name pictures = picture (head (filter (\(CPictureObject _ picName) -> picName == name) pictures)) 
 
 getPicturePlatform :: Platform -> [PictureObject] -> Picture
 getPicturePlatform (CPlatformNormal object@(CDataObject _ _ _ (CHitbox shape _))) picturess 
