@@ -29,7 +29,7 @@ _display = InWindow "Window" (_screenWidth, _screenHeight) (300, 300)
 _color = makeColor 255 255 255 255  
 _playerSpeed = 5
 _playerSpeedHorizontal = (_playerSpeed, 0)
-_playerSpeedVertical = (0, _playerSpeed * 10)
+_playerSpeedVertical = (0, _playerSpeed * 50)
 
 main :: IO ()
 main = do
@@ -57,7 +57,7 @@ eventHandler (EventKey (Char c) Up _ _) gs =
 eventHandler _ gs = gs
 
 updater :: Float -> GameState -> GameState
-updater dt gs = (updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = 1})
+updater dt gs = (updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt})
 
 updatePlayerSpeed :: GameState -> GameState
 updatePlayerSpeed gs = foldl updateSpeedChar gs (pressedKeys gs) 

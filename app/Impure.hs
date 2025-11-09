@@ -41,7 +41,7 @@ initialGameState =
         , projectiles = []
         , time        = 0
         , picturess   = []
-        , deltaTime   = 1
+        , deltaTime   = 0
         , pressedKeys = []
         }
 
@@ -72,11 +72,11 @@ createFloor point = CPlatformNormal
   (vectorAdd point (floorWidth / 2, floorHeight / 2))) Physical))
 
 createPlayer :: Point -> Player
-createPlayer point = CPlayer (CDataObject point (0, 0) 0.2 (CHitbox (Rectangle (vectorAdd point (-playerWidth / 2, -playerHeight / 2)) 
+createPlayer point = CPlayer (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-playerWidth / 2, -playerHeight / 2)) 
   (vectorAdd point (playerWidth/ 2, playerHeight / 2))) Physical)) 3 0
 
 createEnemy :: Point -> EnemyType -> Enemy
-createEnemy point t = CEnemy (CDataObject point (0, 0) 0.2 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
+createEnemy point t = CEnemy (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
   (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Physical)) t 3
 
 createBigFloor :: Point -> [Platform]

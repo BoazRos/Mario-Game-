@@ -225,7 +225,7 @@ blocks platform object | verticalBlock platform object = if rightBlock platform 
                                                                                        else object {dataObjectSpeed = (xSpeed, max 0 ySpeed)}
   where (xSpeed, ySpeed) = dataObjectSpeed object
 
-delta = 10
+delta = 20
 -- Returns True if the platfrom blocks the object's vertical movement
 verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
