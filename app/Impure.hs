@@ -16,6 +16,7 @@ import OurData
       Shape(..),
       PictureObject(CPictureObject, name, picture),
       Player)
+import System.Random
 
 displayWidth = 800;
 displayHeight = 400;
@@ -30,12 +31,31 @@ platformWidth = 100 * generalSize
 floorWidth = 200
 floorHeight = 50 * generalSize
 
-initialGameState :: GameState
-initialGameState = 
+-- initialGameState :: GameState
+-- initialGameState = 
+--     CGameState
+--         { player      = createPlayer (0, 20)
+--         , enemies     = [createEnemy (-60, 20) EnemyA, createEnemy (60, 20) EnemyA]
+--         , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
+--         , portals     = (Nothing, Nothing)
+--         , level       = Level1
+--         , projectiles = []
+--         , time        = 0
+--         , picturess   = []
+--         , deltaTime   = 0
+--         , pressedKeys = []
+--         , paused = False
+--         }
+
+initialGameState :: StdGen -> GameState
+initialGameState gen = let (pX, g1)  = randomR (-200, 200) gen
+                           (e1x, g2) = randomR (0, 400) g1
+                           (e2x, _) = randomR (200, 600) g2
+    in
     CGameState
-        { player      = createPlayer (0, 50)
-        , enemies     = [] --[createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
-        , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
+        { player      = createPlayer (pX, 20)
+        , enemies     = [createEnemy (e1x, 20) EnemyA, createEnemy (e2x, 20) EnemyA, createEnemy (1005, 20) EnemyA]
+        , platforms   = [createPlatform (20,20), createPlatform (1000,10), createPlatform (1100,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , portals     = (Nothing, Nothing)
         , level       = Level1
         , projectiles = []

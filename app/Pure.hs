@@ -5,12 +5,15 @@ module Pure where
 import OurData
 import Graphics.Gloss (Point, Picture(Translate))
 import Impure (initialGameState)
+import System.Random
 
 -- Interval at which we update the physics
 type Interval = Float
 
 interval :: Interval
 interval = 1
+
+gen = mkStdGen 1
 
 updateState :: GameState -> GameState
 updateState gs 
@@ -21,7 +24,7 @@ updateState gs
   portals     = updatePortals     (portals gs)      gs,
   projectiles = updateProjectiles (projectiles gs)  gs,
   flag        = updateFlag        (flag gs)         gs }
- | otherwise = initialGameState{picturess = (picturess gs)}
+ | otherwise = (initialGameState gen){picturess = (picturess gs)}
 
 
 --helper functions for updateState

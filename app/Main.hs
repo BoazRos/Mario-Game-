@@ -22,7 +22,7 @@ import Impure
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
 import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
-import System.IO.Dialogue
+import System.Random
 
 _screenWidth = 800
 _screenHeight = 400
@@ -39,6 +39,7 @@ main = do
     tilePic       <- loadBMP "images/tile.bmp"
     enemyPic      <- loadBMP "images/gumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
+    gen <- newStdGen
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
@@ -47,7 +48,7 @@ main = do
            , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
            ]
 
-    let initialGS = initialGameState{picturess = pictures}
+    let initialGS = (initialGameState gen) {picturess = pictures}
     play _display _color 30 initialGS screen eventHandler updater
 
 pauseOverlay :: GameState -> [Picture]
