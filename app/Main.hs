@@ -13,14 +13,14 @@ import Graphics.Gloss.Interface.IO.Game
 import Pure
 import System.Random
 
-_screenWidth = 800
-_screenHeight = 400
-_display = InWindow "Window" (_screenWidth, _screenHeight) (300, 300)
-_color = makeColor 255 255 255 255  
-_playerSpeed = 5
-_playerSpeedHorizontal = (_playerSpeed, 0)
-_playerSpeedVertical = (0, _playerSpeed * 50)
-_begintext = "Thank for playing our Mario game. We hope you enjoy! \nCONTROLS:\nW:     Jump\nA:     Move left\nD:     Move right\nSPACE: Pauses the game\nR:     Resets the game\nESC:   Closes the game"
+screenWidth = 800 :: Int
+screenHeight = 400  :: Int
+display = InWindow "Window" (screenWidth, screenHeight) (300, 300)
+color = makeColor 255 255 255 255  :: Color
+playerSpeed = 5 :: Float
+playerSpeedHorizontal = (playerSpeed, 0) :: (Float, Float)
+playerSpeedVertical = (0, playerSpeed * 50) :: (Float, Float)
+begintext = "Thank for playing our Mario game. We hope you enjoy! \nCONTROLS:\nW:     Jump\nA:     Move left\nD:     Move right\nSPACE: Pauses the game\nR:     Resets the game\nESC:   Closes the game" :: String
 
 main :: IO ()
 main = do
@@ -69,18 +69,18 @@ main = do
            , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayerA (0, 0))), name = "player13" }
            ]
 
-    writeFile "enjoy.txt" _begintext 
+    writeFile "enjoy.txt" begintext 
     let initialGS = (initialGameState gen) {picturess = pictures}
-    play _display _color 60 initialGS screen eventHandler updater
+    play Main.display Main.color 60 initialGS screen eventHandler updater
 
 pauseOverlay :: GameState -> [Picture]
 pauseOverlay gs
-  | paused gs = [Scale 0.3 0.3 $ Color red $ Text "PAUSED"]
+  | paused gs = [Scale 0.3 0.3 ( Color red $ Text "PAUSED")]
   | otherwise = []
 
 winOverlay :: GameState -> [Picture]
 winOverlay CGameState{flag = CFlag{reached = r}}
- | r = [Scale 0.3 0.3 $ Color red $ Text "You Won! \n press 'r' to reset"]
+ | r = [Scale 0.3 0.3 ( Color red ( Text "You Won! \n press 'r' to reset"))]
  | otherwise = []
 
 -- Handels the input from the user
@@ -110,9 +110,9 @@ updateSpeedChar :: GameState -> Char -> GameState
 updateSpeedChar gs@(CGameState { player }) c =
   let pdo = playerDataObject player
   in case c of
-       'w' | snd (dataObjectSpeed pdo) == 0 -> applySpeed _playerSpeedVertical
-       'd' -> applySpeed _playerSpeedHorizontal
-       'a' -> applySpeed (vectorMult _playerSpeedHorizontal (-1))
+       'w' | snd (dataObjectSpeed pdo) == 0 -> applySpeed playerSpeedVertical
+       'd' -> applySpeed playerSpeedHorizontal
+       'a' -> applySpeed (vectorMult playerSpeedHorizontal (-1))
        _   -> gs
   where
     applySpeed delta =
