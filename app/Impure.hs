@@ -9,18 +9,18 @@ displayWidth = 800;
 displayHeight = 400;
 
 generalSize           = 2
-playerHeight          = 20 * generalSize
-playerWidth           = 10 * generalSize
-playerAnimationWidth  = 50 * generalSize
-playerAnimationHeight = 50 * generalSize
-enemyHeight           = 20 * generalSize
-enemyWidth            = 10 * generalSize
-platformHeight        = 10 * generalSize
+playerHeight          = 20  * generalSize
+playerWidth           = 10  * generalSize
+playerAnimationWidth  = 50  * generalSize
+playerAnimationHeight = 50  * generalSize
+enemyHeight           = 20  * generalSize
+enemyWidth            = 10  * generalSize
+platformHeight        = 10  * generalSize
 platformWidth         = 100 * generalSize 
-floorHeight           = 50 * generalSize
+floorHeight           = 50  * generalSize
 floorWidth            = 200
-flagHeight            = 60 * generalSize
-flagWidth             = 20 * generalSize
+flagHeight            = 60  * generalSize
+flagWidth             = 20  * generalSize
 
 initialGameState :: StdGen -> GameState
 initialGameState gen = let (pX, g1)   = randomR (-200, 200)  gen

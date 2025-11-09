@@ -26,7 +26,7 @@ data Enemy = CEnemy {
     enemyLives      :: Lives
 } deriving (Show, Eq)
 
--- some platforms will crumble if the player jumps too many times on the platform, these platforms lose lives when jumped on, and crumble at zero lives
+-- At first we wanted to implement breakable platforms but this is not in the final version
 data Platform = CPlatformBreakable {
     platformBrDataObject    :: DataObject,
     platformLives           :: Lives
