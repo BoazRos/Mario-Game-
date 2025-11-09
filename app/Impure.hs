@@ -49,6 +49,7 @@ initialGameState gen = let (pX, g1)   = randomR (-200, 200)  gen
         , flag        = createFlag (4000, -100 + flagHeight / 2)
         }
 
+-- Scale a image to the size of an object
 scaleToObject :: Picture -> DataObject -> Picture
 scaleToObject picture object = 
     let scaler = (getPictureScaler picture object)
@@ -65,6 +66,8 @@ getSize :: Shape -> Point
 getSize (Rectangle p1 p2) = (fst p2 - fst p1, snd p2 - snd p1)
 getSize (Circle p1 r) = (r, r)
 
+
+-- Create functions create a new instance of the objects in the game
 createPlatform :: Point -> Platform
 createPlatform point = CPlatformNormal 
  (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-platformWidth / 2, -platformHeight / 2)) 
