@@ -33,12 +33,22 @@ checkDeath gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObje
   lives <= 0 || snd (dataObjectLocation object) < -300
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
-updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
+updateEnemies es gameState = map (\x -> updateEnemy (enemyBehave x gameState) gameState) es
 
 --helper function for updataEnemies
 updateEnemy :: Enemy -> GameState -> Enemy
 updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
   = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
+
+-- Applies behaviour of enemy to enemy based on enemy type
+enemyBehave :: Enemy -> GameState -> Enemy
+enemyBehave enemy@(CEnemy ob@(CDataObject {dataObjectSpeed = speed}) EnemyA _) gs
+  = enemy {enemyDataObject = ob {dataObjectSpeed = moveLeft speed}}
+    where moveLeft (x,y) = (-25, y)
+-- enemyB is the same as enemyA for now
+enemyBehave enemy@(CEnemy ob@(CDataObject {dataObjectSpeed = speed}) EnemyB _) gs
+  = enemy {enemyDataObject = ob {dataObjectSpeed = moveLeft speed}}
+    where moveLeft (x,y) = (-25, y)
 
 -- check if the player has been hit by an enemy, and update their lives accordingly
 playerHit :: Player -> GameState -> Lives
@@ -188,6 +198,7 @@ updateDataObject object@(CDataObject
     dataObjectMass      = updateMass object gameState, 
     bodyHitBox          = updateHitbox object
               }
+              
 --helper function for updateDataObject
 updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} CGameState {deltaTime}
@@ -214,7 +225,7 @@ blocks platform object | verticalBlock platform object = if rightBlock platform 
                                                                                        else object {dataObjectSpeed = (xSpeed, max 0 ySpeed)}
   where (xSpeed, ySpeed) = dataObjectSpeed object
 
-delta = 10
+delta = 3
 -- Returns True if the platfrom blocks the object's vertical movement
 verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
@@ -292,8 +303,10 @@ updateMass CDataObject {dataObjectMass} _
 updateHitbox :: DataObject -> Hitbox
 updateHitbox CDataObject {bodyHitBox = CHitbox (Circle m r) t, dataObjectLocation = location}
   = CHitbox (Circle location r) t
-updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle p1 p2) t, dataObjectSpeed = speed}
-  = CHitbox (Rectangle (vectorAdd p1 speed) (vectorAdd p2 speed)) t
+updateHitbox CDataObject {bodyHitBox = CHitbox (Rectangle (x1, y1) (x2, y2)) t, dataObjectLocation = (xm, ym)}
+  = CHitbox (Rectangle (xm - 0.5*hor, ym - 0.5*ver) (xm + 0.5*hor, ym + 0.5*ver)) t
+  where hor = x2 - x1
+        ver = y2 - y1
 
 updatePicture :: Picture -> DataObject -> Picture
 updatePicture pic object = (Translate (fst (dataObjectLocation object)) (snd (dataObjectLocation object)) pic)
