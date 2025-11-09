@@ -4,6 +4,7 @@ module Pure where
 
 import OurData
 import Graphics.Gloss (Point, Picture(Translate))
+import Impure (initialGameState)
 
 -- Interval at which we update the physics
 type Interval = Float
@@ -12,18 +13,24 @@ interval :: Interval
 interval = 1
 
 updateState :: GameState -> GameState
-updateState gs = gs{
+updateState gs 
+ | checkDeath gs = gs{
   player      = updatePlayer (player gs) gs,
   enemies     = updateEnemies (enemies gs) gs,
   platforms   = updatePlatforms (platforms gs) gs,
   portals     = updatePortals (portals gs) gs,
-  projectiles = updateProjectiles (projectiles gs) gs
-}
+  projectiles = updateProjectiles (projectiles gs) gs }
+ | otherwise = initialGameState{picturess = (picturess gs)}
+
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
 updatePlayer player@(CPlayer {playerDataObject = object}) gameState
   = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = playerHit player gameState}
+
+checkDeath :: GameState -> Bool
+checkDeath gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}}) =
+  lives <= 0 || snd (dataObjectLocation object) < -300
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
 updateEnemies es gameState = map (\x -> updateEnemy x gameState) es
@@ -42,6 +49,8 @@ playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) game
      -- f :: Enemy -> Lives -> Lives
         f enemy hp | playerOuch player enemy = lives - (CLives 1)
                    | otherwise               = lives
+ -- Player should not be hit when invisTime > Time
+
 
 -- checks if the player has been hit by a bullet, and update their lives accordingly
 playerShot :: Player -> GameState -> Lives
@@ -104,6 +113,12 @@ addPortals newPs oldPs = foldr addPortal oldPs newPs
 
 addPortal :: Maybe Portal -> (Maybe Portal, Maybe Portal) -> (Maybe Portal, Maybe Portal)
 addPortal newP (oldP, olderP) = (newP, oldP)
+
+vectorAdd :: Point -> Point -> Point
+vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
+
+vectorMult  :: Point -> Float -> Point
+vectorMult (x, y) n = (x*n, y*n)
 
 -- Updating individual portals seems unnecessary, therefore this function is never called
 updatePortal :: Maybe Portal -> GameState -> Maybe Portal
@@ -177,12 +192,6 @@ updateDataObject object@(CDataObject
 updateLocation :: DataObject -> GameState -> Point
 updateLocation CDataObject {dataObjectLocation, dataObjectSpeed} CGameState {deltaTime}
   = vectorAdd dataObjectLocation (vectorMult dataObjectSpeed deltaTime)
-
-vectorAdd :: Point -> Point -> Point
-vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
-
-vectorMult  :: Point -> Float -> Point
-vectorMult (x, y) n = (x*n, y*n)
 
 -- For now, updateSpeed just applies gravity and resistance, but it should also change based on player input
 updateSpeed :: DataObject -> GameState -> Speed
@@ -277,7 +286,7 @@ addSpeed object speed = object{dataObjectSpeed = vectorAdd (dataObjectSpeed obje
 -- For now, updateMass just returns the mass
 updateMass :: DataObject -> GameState -> Mass
 updateMass CDataObject {dataObjectMass} _
-  = dataObjectMass
+  = dataObjectMass  
 
 -- update the hitbox by making the middle of the hitbox the location 
 updateHitbox :: DataObject -> Hitbox

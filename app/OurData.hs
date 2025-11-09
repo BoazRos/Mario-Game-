@@ -19,7 +19,8 @@ data GameState = CGameState {
 
 data Player = CPlayer {
     playerDataObject    :: DataObject,
-    playerLives         :: Lives
+    playerLives         :: Lives,
+    playerInvisTime     :: Time
 } deriving (Show, Eq)
 
 data Enemy = CEnemy {
@@ -73,9 +74,14 @@ data GroundStatus = Grounded | Afloat --is the object on a platform?
 newtype Lives = CLives Int
  deriving (Eq, Show)
 
+instance Ord Lives where
+ compare (CLives a) (CLives b) = compare a b
+
 instance Num Lives where
     (CLives i1) - (CLives i2) | (i1 - i2) >= 0 = CLives (i1 - i2)
                               | otherwise      = CLives 0 -- the amount of lives cannot be negative   
+    fromInteger i           = CLives (fromInteger i)
+
 
 intToLives :: Int -> Lives
 intToLives x 
