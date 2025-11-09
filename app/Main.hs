@@ -26,10 +26,9 @@ main :: IO ()
 main = do
     backgroundPic <- loadBMP "images/background.bmp"
     playerPic     <- loadBMP "images/mario.bmp"
-    
-    
     tilePic       <- loadBMP "images/tile.bmp"
     enemyPic      <- loadBMP "images/gumba.bmp"
+    enemyPic2      <- loadBMP "images/gumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
     flagPic       <- loadBMP "images/flag.bmp"
     gen           <- newStdGen
@@ -52,7 +51,8 @@ main = do
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
            , CPictureObject { picture = scaleToObject (tilePic) (platformNoDataObject (createPlatform (0, 0))), name = "tile" }
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
-           , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
+           , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemyA" }
+           , CPictureObject { picture = scaleToObject (enemyPic2) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemyB" }
            , CPictureObject { picture = scaleToObject (flagPic) (flagDataObject (createFlag (0, 0))), name = "flag"}
            , CPictureObject { picture = scaleToObject (playerPic1) (playerDataObject (createPlayerA (0, 0))), name = "player1" }
            , CPictureObject { picture = scaleToObject (playerPic2) (playerDataObject (createPlayerA (0, 0))), name = "player2" }
@@ -83,6 +83,7 @@ winOverlay CGameState{flag = CFlag{reached = r}}
  | r = [Scale 0.3 0.3 $ Color red $ Text "You Won! \n press 'r' to reset"]
  | otherwise = []
 
+-- Handels the input from the user
 eventHandler :: Event -> GameState -> GameState
 eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs
   = gs {paused = not (paused gs)}
@@ -95,6 +96,7 @@ eventHandler (EventKey (Char c) Up _ _) gs
 eventHandler _ gs 
   = gs
 
+--Updates the gamestate after every frame
 updater :: Float -> GameState -> GameState
 updater dt gs@CGameState{flag = CFlag{reached = r}}
  | paused gs = gs
@@ -103,6 +105,7 @@ updater dt gs@CGameState{flag = CFlag{reached = r}}
 updatePlayerSpeed :: GameState -> GameState
 updatePlayerSpeed gs = foldl updateSpeedChar gs (pressedKeys gs) 
 
+--Handles the movement for which keys are pressed
 updateSpeedChar :: GameState -> Char -> GameState
 updateSpeedChar gs@(CGameState { player }) c =
   let pdo = playerDataObject player
@@ -119,6 +122,7 @@ updateSpeedChar gs@(CGameState { player }) c =
           newPlayer = p { playerDataObject = newPDO }
       in gs { player = newPlayer }
 
+--Displayes all the picture on the screen, and sets the pictures to the right location
 screen :: GameState -> Picture
 screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectLocation = location}}, flag = CFlag{flagDataObject = CDataObject{dataObjectLocation = flagLocation}}} =
     let (mx, my) = dataObjectLocation (playerDataObject (player gs))
@@ -141,11 +145,6 @@ getPlayerPictureName CGameState{time = t, flag = CFlag{reached = r}}
  | r = "player" ++ (show (1 + ((round t * 4) `mod` 14)))
  | otherwise = "player"
  
-mergePictures :: [IO Picture] -> IO Picture
-mergePictures list = do
-    pic <- sequence list
-    return (Pictures pic)
-
 getPicture :: String -> [PictureObject] -> Picture
 getPicture name pictures = picture (head (filter (\(CPictureObject picture picName) -> picName == name) pictures)) 
 
@@ -157,4 +156,6 @@ getPicturePlatform (CPlatformNormal object@(CDataObject _ _ _ (CHitbox shape _))
 getPicturePlatform (CPlatformBreakable object _) picturess = updatePicture (getPicture "tile" picturess) (object)
  
 getPictureEnemy :: Enemy -> [PictureObject] -> Picture
-getPictureEnemy (CEnemy dataObject _ _) picturess = updatePicture (getPicture "enemy" picturess) (dataObject)
+getPictureEnemy (CEnemy dataObject _ t) picturess 
+ | t == EnemyA = updatePicture (getPicture "enemyA" picturess) (dataObject)
+ | otherwise  = updatePicture (getPicture "enemyB" picturess) (dataObject)
