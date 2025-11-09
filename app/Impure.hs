@@ -28,8 +28,10 @@ enemyHeight = 20 * generalSize
 enemyWidth = 10 * generalSize
 platformHeight = 10 * generalSize
 platformWidth = 100 * generalSize 
-floorWidth = 200
 floorHeight = 50 * generalSize
+floorWidth = 200
+flagHeight = 60 * generalSize
+flagWidth = 20 * generalSize
 
 -- initialGameState :: GameState
 -- initialGameState = 
@@ -63,7 +65,8 @@ initialGameState gen = let (pX, g1)  = randomR (-200, 200) gen
         , picturess   = []
         , deltaTime   = 0
         , pressedKeys = []
-        , paused = False
+        , paused      = False
+        , flag        = createFlag (300, -100 + flagHeight / 2)
         }
 
 scaleToObject :: Picture -> DataObject -> Picture
@@ -98,10 +101,14 @@ createPlayer point = CPlayer (CDataObject point (0, 0) 20 (CHitbox (Rectangle (v
 
 createEnemy :: Point -> EnemyType -> Enemy
 createEnemy point t = CEnemy (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
-  (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Physical)) t 3
+  (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Ethereal)) t 3
 
 createBigFloor :: Point -> [Platform]
 createBigFloor point = [createFloor (x * floorWidth + fst point, snd point) | x <- [-10..100]]
+
+createFlag :: Point -> Flag
+createFlag point = CFlag (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-flagWidth / 2, -flagHeight / 2)) 
+  (vectorAdd point (flagWidth / 2, flagHeight/ 2))) Physical)) False
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)
