@@ -8,17 +8,6 @@ Vragen voor TA's
 module Main where
 import OurData
 import Impure
-    ( createEnemy,
-      createFloor,
-      createPlatform,
-      createPlayer,
-      floorHeight,
-      floorWidth,
-      getSize,
-      platformHeight,
-      platformWidth,
-      scaleToObject,
-      initialGameState )
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
 import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
@@ -31,6 +20,7 @@ _color = makeColor 255 255 255 255
 _playerSpeed = 5
 _playerSpeedHorizontal = (_playerSpeed, 0)
 _playerSpeedVertical = (0, _playerSpeed * 50)
+_begintext = " Thank for playing our Mario game. We hope you enjoy"
 
 main :: IO ()
 main = do
@@ -39,24 +29,33 @@ main = do
     tilePic       <- loadBMP "images/tile.bmp"
     enemyPic      <- loadBMP "images/gumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
+    flagPic       <- loadBMP "images/flag.bmp"
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
            , CPictureObject { picture = scaleToObject (tilePic) (platformNoDataObject (createPlatform (0, 0))), name = "tile" }
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
            , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
+           , CPictureObject { picture = scaleToObject (flagPic) (flagDataObject (createFlag (0, 0))), name = "flag"}
            ]
 
+    writeFile "enjoy.txt" _begintext 
     let initialGS = initialGameState{picturess = pictures}
-    play _display _color 30 initialGS screen eventHandler updater
+    play _display _color 60 initialGS screen eventHandler updater
 
 pauseOverlay :: GameState -> [Picture]
 pauseOverlay gs
-  | paused gs = [Translate (-50) 0 $ Scale 0.3 0.3 $ Color red $ Text "PAUSED"]
+  | paused gs = [Scale 0.3 0.3 $ Color red $ Text "PAUSED"]
   | otherwise = []
+
+winOverlay :: GameState -> [Picture]
+winOverlay CGameState{flag = CFlag{reached = r}}
+ | r = [Scale 0.3 0.3 $ Color red $ Text "You Won! \n press 'r' to reset"]
+ | otherwise = []
 
 eventHandler :: Event -> GameState -> GameState
 eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs = gs {paused = not (paused gs)}
+eventHandler (EventKey (Char 'r') Down _ _) gs = initialGameState{picturess = (picturess gs)}
 eventHandler (EventKey (Char c) Down _ _) gs =
   gs { pressedKeys = c : pressedKeys gs }
 eventHandler (EventKey (Char c) Up _ _) gs =
@@ -64,9 +63,9 @@ eventHandler (EventKey (Char c) Up _ _) gs =
 eventHandler _ gs = gs
 
 updater :: Float -> GameState -> GameState
-updater dt gs 
- | (paused gs) = gs
- | otherwise = (updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt})
+updater dt gs@CGameState{flag = CFlag{reached = r}}
+ | paused gs = gs
+ | otherwise = updateState (updatePlayerSpeed gs) {time = time gs + dt, deltaTime = dt}
 
 updatePlayerSpeed :: GameState -> GameState
 updatePlayerSpeed gs = foldl updateSpeedChar gs (pressedKeys gs) 
@@ -83,12 +82,12 @@ updateSpeedChar gs@(CGameState { player }) c =
     applySpeed delta =
       let p = player
           pdo = playerDataObject p
-          newPDO = pdo { dataObjectSpeed = vectorAdd (dataObjectSpeed pdo) delta }
+          newPDO = pdo { dataObjectSpeed = Impure.vectorAdd (dataObjectSpeed pdo) delta }
           newPlayer = p { playerDataObject = newPDO }
       in gs { player = newPlayer }
 
 screen :: GameState -> Picture
-screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectLocation = location}}} =
+screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectLocation = location}}, flag = CFlag{flagDataObject = CDataObject{dataObjectLocation = flagLocation}}} =
     let (mx, my) = dataObjectLocation (playerDataObject (player gs))
         camX = - mx
         camY = - my
@@ -98,6 +97,8 @@ screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectL
         , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
         , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
         , Translate (fst location) (snd location) (Pictures (pauseOverlay gs))
+        , Translate (fst location - 300) (snd location) (Pictures (winOverlay gs)) 
+        , Translate (fst flagLocation) (snd flagLocation) (getPicture "flag" picturess')
         ]
   where
     picturess' = picturess gs

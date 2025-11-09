@@ -14,15 +14,14 @@ interval = 1
 
 updateState :: GameState -> GameState
 updateState gs 
- |  not (checkDeath gs) = gs{
+ | checkDeath gs = initialGameState{picturess = (picturess gs)}
+ | otherwise = gs{
   player      = updatePlayer      (player gs)       gs,
   enemies     = updateEnemies     (enemies gs)      gs,
   platforms   = updatePlatforms   (platforms gs)    gs,
   portals     = updatePortals     (portals gs)      gs,
   projectiles = updateProjectiles (projectiles gs)  gs,
   flag        = updateFlag        (flag gs)         gs }
- | otherwise = initialGameState{picturess = (picturess gs)}
-
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
@@ -31,12 +30,12 @@ updatePlayer player@(CPlayer {playerDataObject = object}) gameState
 
 -- Checks if the player is dead
 checkDeath :: GameState -> Bool
-checkDeath gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}}) =
+checkDeath (CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}}) =
   lives <= 0 || snd (dataObjectLocation object) < -300
 
 -- Checks if the player has hit the flag
 checkFlag :: GameState -> Bool
-checkFlag gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}, flag})
+checkFlag (CGameState {player = CPlayer {playerDataObject = object}, flag})
   = collisionFlag object flag
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
@@ -193,7 +192,8 @@ checkProjectileBlock (CProjectile object Bullet) CGameState {player, platforms}
 
 updateFlag :: Flag -> GameState -> Flag
 updateFlag flag@(CFlag {flagDataObject = object}) gs
-  = flag {flagDataObject = object}
+  | checkFlag gs = flag {flagDataObject = object, reached = True}
+  | otherwise = flag {flagDataObject = object}
 
 updateTime :: Time -> Time
 updateTime = undefined

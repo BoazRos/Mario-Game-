@@ -3,19 +3,6 @@ module Impure where
 import Graphics.Gloss (Picture (Pictures, Bitmap), play, scale, Point, bitmapSize, BitmapData)
 import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
-    ( intToLives,
-      DataObject(..),
-      Enemy(CEnemy, enemyLives, enemyDataObject, enemyType),
-      EnemyType(EnemyB, EnemyA),
-      GameState(..),
-      Hitbox(CHitbox),
-      HitboxType(Physical),
-      Level(Level1),
-      Platform(CPlatformNormal, platformNoDataObject),
-      Player(..),
-      Shape(..),
-      PictureObject(CPictureObject, name, picture),
-      Player)
 
 displayWidth = 800;
 displayHeight = 400;
@@ -27,14 +14,16 @@ enemyHeight = 20 * generalSize
 enemyWidth = 10 * generalSize
 platformHeight = 10 * generalSize
 platformWidth = 100 * generalSize 
-floorWidth = 200
 floorHeight = 50 * generalSize
+floorWidth = 200
+flagHeight = 60 * generalSize
+flagWidth = 20 * generalSize
 
 initialGameState :: GameState
 initialGameState = 
     CGameState
         { player      = createPlayer (0, 50)
-        , enemies     = [] --[createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
+        , enemies     = [] ++ [createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
         , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , portals     = (Nothing, Nothing)
         , level       = Level1
@@ -43,7 +32,8 @@ initialGameState =
         , picturess   = []
         , deltaTime   = 0
         , pressedKeys = []
-        , paused = False
+        , paused      = False
+        , flag        = createFlag (300, -100 + flagHeight / 2)
         }
 
 scaleToObject :: Picture -> DataObject -> Picture
@@ -78,10 +68,14 @@ createPlayer point = CPlayer (CDataObject point (0, 0) 20 (CHitbox (Rectangle (v
 
 createEnemy :: Point -> EnemyType -> Enemy
 createEnemy point t = CEnemy (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
-  (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Physical)) t 3
+  (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Ethereal)) t 3
 
 createBigFloor :: Point -> [Platform]
 createBigFloor point = [createFloor (x * floorWidth + fst point, snd point) | x <- [-10..100]]
+
+createFlag :: Point -> Flag
+createFlag point = CFlag (CDataObject point (0, 0) 0 (CHitbox (Rectangle (vectorAdd point (-flagWidth / 2, -flagHeight / 2)) 
+  (vectorAdd point (flagWidth / 2, flagHeight/ 2))) Physical)) False
 
 vectorAdd :: Point -> Point -> Point
 vectorAdd (x1, y1) (x2, y2) = (x1 + x2, y1 + y2)

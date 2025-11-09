@@ -65,7 +65,8 @@ data PictureObject = CPictureObject{
 }
 
 data Flag = CFlag {
-    flagDataObject :: DataObject
+    flagDataObject :: DataObject,
+    reached :: Bool
 }
 
 -- Speed is a point that represents a vector
