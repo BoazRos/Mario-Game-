@@ -67,7 +67,7 @@ playerHit :: Player -> GameState -> (Lives, Time)
 playerHit player@(CPlayer {playerDataObject = object, playerLives = lives, playerInvinTime = iTime}) gameState@(CGameState {enemies, time})
   | any ouch collidedEnemies = (lives - (CLives 1), time + 1)
   | otherwise                = (lives, iTime)
-    where ouch e          = playerOuch player e gameState 
+    where ouch e          =  playerOuch player e gameState 
           collidedEnemies = collisionEnemies object enemies
 
 -- checks if the player has been hit by a bullet, and update their lives accordingly
@@ -82,16 +82,25 @@ playerShot player@(CPlayer {playerDataObject = CDataObject {bodyHitBox = CHitbox
                                                                                                                | otherwise
                                                                                                                   = li 
 
--- check if an enemy has been hit by a player, and update their lives accordingly
 enemyHit :: Enemy -> GameState -> Lives
-enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}) gameState@(CGameState {player})
-  | collidedPlayer == Nothing = lives
-  | otherwise                 = if (not (playerOuch player enemy gameState)) then lives - (CLives 1) 
-                                else lives
+enemyHit enemy@(CEnemy {enemyDataObject = object, enemyLives = lives}) gameState@(CGameState {player})
+  | collidedPlayer == Nothing = lives  -- geen collision
+  | otherwise                 = if playerJumpedOnEnemy player enemy
+                                then lives - CLives 1  -- enemy krijgt damage
+                                else lives              -- enemy blijft leven
   where collidedPlayer = collisionPlayer object player
 
--- takes a player and an enemy that have collided, and returns True if the player should take damage,
--- and False if the enemy should take damage
+playerJumpedOnEnemy :: Player -> Enemy -> Bool
+playerJumpedOnEnemy pl en
+  | playerFeetY > enemyHeadY - generosity = True   -- voeten van de speler boven het hoofd van de enemy
+  | otherwise                 = False
+  where
+    playerFeetY = snd (feetObject (playerDataObject pl))
+    enemyHeadY  = snd (headObject (enemyDataObject en))
+    generosity = 10
+
+--takes a player and an enemy that have collided, and returns True if the player should take damage,
+--and False if the enemy should take damage
 playerOuch :: Player -> Enemy -> GameState -> Bool
 playerOuch pl en gs 
   | (time gs) < (playerInvinTime pl) = False
@@ -100,10 +109,12 @@ playerOuch pl en gs
           ememyHeadY  = snd (headObject (enemyDataObject en))
           -- the generosity can be increased to make it easier for the player to jump on an enemy
           -- and decreased to make it more difficult
-          generosity  = 0
+          generosity = 20
 
 -- Takes an object and returns the lowest point in its hitbox 
 -- (for the rectangle the x is the middle of the hitbox)
+-- check if an enemy has been hit by a player, and update their lives accordingly
+
 feetObject :: DataObject -> Point
 feetObject CDataObject {bodyHitBox = (CHitbox (Circle (x, y) r) _)}
   = (x, y - r)

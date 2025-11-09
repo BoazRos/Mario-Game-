@@ -26,10 +26,26 @@ main :: IO ()
 main = do
     backgroundPic <- loadBMP "images/background.bmp"
     playerPic     <- loadBMP "images/mario.bmp"
+    
+    
     tilePic       <- loadBMP "images/tile.bmp"
     enemyPic      <- loadBMP "images/gumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
     flagPic       <- loadBMP "images/flag.bmp"
+
+    playerPic1    <- loadBMP "images/default dance/d1.bmp"
+    playerPic2    <- loadBMP "images/default dance/d2.bmp"
+    playerPic3    <- loadBMP "images/default dance/d3.bmp"
+    playerPic4    <- loadBMP "images/default dance/d4.bmp"
+    playerPic5    <- loadBMP "images/default dance/d5.bmp"
+    playerPic6    <- loadBMP "images/default dance/d6.bmp"
+    playerPic7    <- loadBMP "images/default dance/d7.bmp"
+    playerPic8    <- loadBMP "images/default dance/d8.bmp"
+    playerPic9    <- loadBMP "images/default dance/d9.bmp"
+    playerPic10    <- loadBMP "images/default dance/d10.bmp"
+    playerPic11    <- loadBMP "images/default dance/d11.bmp"
+    playerPic12    <- loadBMP "images/default dance/d12.bmp"
+    playerPic13    <- loadBMP "images/default dance/d13.bmp"
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
@@ -37,6 +53,19 @@ main = do
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
            , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
            , CPictureObject { picture = scaleToObject (flagPic) (flagDataObject (createFlag (0, 0))), name = "flag"}
+           , CPictureObject { picture = scaleToObject (playerPic1) (playerDataObject (createPlayer (0, 0))), name = "player1" }
+           , CPictureObject { picture = scaleToObject (playerPic2) (playerDataObject (createPlayer (0, 0))), name = "player2" }
+           , CPictureObject { picture = scaleToObject (playerPic3) (playerDataObject (createPlayer (0, 0))), name = "player3" }
+           , CPictureObject { picture = scaleToObject (playerPic4) (playerDataObject (createPlayer (0, 0))), name = "player4" }
+           , CPictureObject { picture = scaleToObject (playerPic5) (playerDataObject (createPlayer (0, 0))), name = "player5" }
+           , CPictureObject { picture = scaleToObject (playerPic6) (playerDataObject (createPlayer (0, 0))), name = "player6" }
+           , CPictureObject { picture = scaleToObject (playerPic7) (playerDataObject (createPlayer (0, 0))), name = "player7" }
+           , CPictureObject { picture = scaleToObject (playerPic8) (playerDataObject (createPlayer (0, 0))), name = "player8" }
+           , CPictureObject { picture = scaleToObject (playerPic9) (playerDataObject (createPlayer (0, 0))), name = "player9" }
+           , CPictureObject { picture = scaleToObject (playerPic10) (playerDataObject (createPlayer (0, 0))), name = "player10" }
+           , CPictureObject { picture = scaleToObject (playerPic11) (playerDataObject (createPlayer (0, 0))), name = "player11" }
+           , CPictureObject { picture = scaleToObject (playerPic12) (playerDataObject (createPlayer (0, 0))), name = "player12" }
+           , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayer (0, 0))), name = "player13" }
            ]
 
     writeFile "enjoy.txt" _begintext 
@@ -93,7 +122,7 @@ screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectL
         camY = - my
     in translate camX camY $ Pictures
         [ Translate (fst location) (snd location) (getPicture "background" picturess')
-        , updatePicture (getPicture "player" picturess') (playerDataObject (player gs))
+        , updatePicture (getPicture (getPlayerPictureName gs) picturess') (playerDataObject (player gs))
         , Pictures (map (\x -> getPicturePlatform x picturess') (platforms gs))
         , Pictures (map (\x -> getPictureEnemy x picturess') (enemies gs))
         , Translate (fst location) (snd location) (Pictures (pauseOverlay gs))
@@ -103,7 +132,11 @@ screen gs@CGameState{player = CPlayer{playerDataObject = CDataObject{dataObjectL
   where
     picturess' = picturess gs
 
-
+getPlayerPictureName :: GameState -> String
+getPlayerPictureName CGameState{time = t, flag = CFlag{reached = r}} 
+ | r = "player" ++ (show (1 + ((round t * 4) `mod` 14)))
+ | otherwise = "player"
+ 
 mergePictures :: [IO Picture] -> IO Picture
 mergePictures list = do
     pic <- sequence list
