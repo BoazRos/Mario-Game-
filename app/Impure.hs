@@ -5,22 +5,19 @@ import Graphics.Gloss.Data.Bitmap (loadBMP)
 import OurData
 import System.Random
 
-displayWidth = 800;
-displayHeight = 400;
-
-generalSize           = 2
-playerHeight          = 20  * generalSize
-playerWidth           = 10  * generalSize
-playerAnimationWidth  = 50  * generalSize
-playerAnimationHeight = 50  * generalSize
-enemyHeight           = 20  * generalSize
-enemyWidth            = 10  * generalSize
-platformHeight        = 10  * generalSize
-platformWidth         = 100 * generalSize 
-floorHeight           = 50  * generalSize
-floorWidth            = 200
-flagHeight            = 60  * generalSize
-flagWidth             = 20  * generalSize
+generalSize           = 2                 :: Float
+playerHeight          = 20  * generalSize :: Float
+playerWidth           = 10  * generalSize :: Float
+playerAnimationWidth  = 50  * generalSize :: Float
+playerAnimationHeight = 50  * generalSize :: Float
+enemyHeight           = 20  * generalSize :: Float
+enemyWidth            = 10  * generalSize :: Float
+platformHeight        = 10  * generalSize :: Float
+platformWidth         = 100 * generalSize :: Float 
+floorHeight           = 50  * generalSize :: Float
+floorWidth            = 200               :: Float
+flagHeight            = 60  * generalSize :: Float
+flagWidth             = 20  * generalSize :: Float
 
 initialGameState :: StdGen -> GameState
 initialGameState gen = let (pX, g1)   = randomR (-200, 200)  gen
