@@ -72,10 +72,10 @@ data GroundStatus = Grounded | Afloat --is the object on a platform?
 
 
 newtype Lives = CLives Int
- deriving (Eq, Show)
+ deriving (Eq, Show, Ord)
 
-instance Ord Lives where
- compare (CLives a) (CLives b) = compare a b
+-- instance Ord Lives where
+--  compare (CLives a) (CLives b) = compare a b
 
 instance Num Lives where
     (CLives i1) - (CLives i2) | (i1 - i2) >= 0 = CLives (i1 - i2)

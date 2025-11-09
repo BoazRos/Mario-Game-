@@ -33,12 +33,15 @@ checkDeath gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObje
   lives <= 0 || snd (dataObjectLocation object) < -300
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
-updateEnemies es gameState = map (\x -> updateEnemy (enemyBehave x gameState) gameState) es
+updateEnemies es gameState = filter enemyAliveCheck (map (\x -> updateEnemy (enemyBehave x gameState) gameState) es)
 
 --helper function for updataEnemies
 updateEnemy :: Enemy -> GameState -> Enemy
 updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
   = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
+
+enemyAliveCheck :: Enemy -> Bool
+enemyAliveCheck CEnemy {enemyLives = CLives l} = l > 0
 
 -- Applies behaviour of enemy to enemy based on enemy type
 enemyBehave :: Enemy -> GameState -> Enemy
@@ -57,10 +60,8 @@ playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) game
   | otherwise             = foldr f lives enemies
   where collidedEnemies = collisionEnemies object enemies
      -- f :: Enemy -> Lives -> Lives
-        f enemy hp | playerOuch player enemy = lives - (CLives 1)
-                   | otherwise               = lives
- -- Player should not be hit when invisTime > Time
-
+        f enemy hp | playerOuch player enemy = hp - (CLives 1)
+                   | otherwise               = hp
 
 -- checks if the player has been hit by a bullet, and update their lives accordingly
 playerShot :: Player -> GameState -> Lives
