@@ -10,8 +10,8 @@ import OurData
 import Impure
 import Graphics.Gloss
 import Graphics.Gloss.Interface.IO.Game
-import Pure (addSpeed, updateState, updatePicture, vectorAdd, vectorMult)
-import System.IO.Dialogue
+import Pure
+import System.Random
 
 _screenWidth = 800
 _screenHeight = 400
@@ -20,7 +20,7 @@ _color = makeColor 255 255 255 255
 _playerSpeed = 5
 _playerSpeedHorizontal = (_playerSpeed, 0)
 _playerSpeedVertical = (0, _playerSpeed * 50)
-_begintext = " Thank for playing our Mario game. We hope you enjoy"
+_begintext = "Thank for playing our Mario game. We hope you enjoy! \nCONTROLS:\nW:     Jump\nA:     Move left\nD:     Move right\nSPACE: Pauses the game\nR:     Resets the game\nESC:   Closes the game"
 
 main :: IO ()
 main = do
@@ -32,6 +32,7 @@ main = do
     enemyPic      <- loadBMP "images/gumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
     flagPic       <- loadBMP "images/flag.bmp"
+    gen           <- newStdGen
 
     playerPic1    <- loadBMP "images/default dance/d1.bmp"
     playerPic2    <- loadBMP "images/default dance/d2.bmp"
@@ -48,6 +49,7 @@ main = do
     playerPic13    <- loadBMP "images/default dance/d13.bmp"
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
+<<<<<<< HEAD
            , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
            , CPictureObject { picture = scaleToObject (tilePic) (platformNoDataObject (createPlatform (0, 0))), name = "tile" }
            , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
@@ -66,10 +68,17 @@ main = do
            , CPictureObject { picture = scaleToObject (playerPic11) (playerDataObject (createPlayer (0, 0))), name = "player11" }
            , CPictureObject { picture = scaleToObject (playerPic12) (playerDataObject (createPlayer (0, 0))), name = "player12" }
            , CPictureObject { picture = scaleToObject (playerPic13) (playerDataObject (createPlayer (0, 0))), name = "player13" }
+=======
+           , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject     (createPlayer   (0, 0))),         name = "player" }
+           , CPictureObject { picture = scaleToObject (tilePic)   (platformNoDataObject (createPlatform (0, 0))),         name = "tile" }
+           , CPictureObject { picture = scaleToObject (floorPic)  (platformNoDataObject (createFloor    (0, 0))),         name = "floor" }
+           , CPictureObject { picture = scaleToObject (enemyPic)  (enemyDataObject      (createEnemy    (0, 0) EnemyA)),  name = "enemy" }
+           , CPictureObject { picture = scaleToObject (flagPic)   (flagDataObject       (createFlag     (0, 0))),         name = "flag"}
+>>>>>>> eb3dbfe27befd9b7c3c0a0974f45c9023dbe309b
            ]
 
     writeFile "enjoy.txt" _begintext 
-    let initialGS = initialGameState{picturess = pictures}
+    let initialGS = (initialGameState gen) {picturess = pictures}
     play _display _color 60 initialGS screen eventHandler updater
 
 pauseOverlay :: GameState -> [Picture]
@@ -83,13 +92,16 @@ winOverlay CGameState{flag = CFlag{reached = r}}
  | otherwise = []
 
 eventHandler :: Event -> GameState -> GameState
-eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs = gs {paused = not (paused gs)}
-eventHandler (EventKey (Char 'r') Down _ _) gs = initialGameState{picturess = (picturess gs)}
-eventHandler (EventKey (Char c) Down _ _) gs =
-  gs { pressedKeys = c : pressedKeys gs }
-eventHandler (EventKey (Char c) Up _ _) gs =
-  gs { pressedKeys = filter (/= c) (pressedKeys gs) }
-eventHandler _ gs = gs
+eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs
+  = gs {paused = not (paused gs)}
+eventHandler (EventKey (Char 'r') Down _ _) gs 
+  = (initialGameState gen){picturess = (picturess gs)}
+eventHandler (EventKey (Char c) Down _ _) gs
+  = gs { pressedKeys = c : pressedKeys gs }
+eventHandler (EventKey (Char c) Up _ _) gs
+ = gs { pressedKeys = filter (/= c) (pressedKeys gs) }
+eventHandler _ gs 
+  = gs
 
 updater :: Float -> GameState -> GameState
 updater dt gs@CGameState{flag = CFlag{reached = r}}
@@ -109,9 +121,9 @@ updateSpeedChar gs@(CGameState { player }) c =
        _   -> gs
   where
     applySpeed delta =
-      let p = player
-          pdo = playerDataObject p
-          newPDO = pdo { dataObjectSpeed = Impure.vectorAdd (dataObjectSpeed pdo) delta }
+      let p         = player
+          pdo       = playerDataObject p
+          newPDO    = pdo { dataObjectSpeed = Impure.vectorAdd (dataObjectSpeed pdo) delta }
           newPlayer = p { playerDataObject = newPDO }
       in gs { player = newPlayer }
 
