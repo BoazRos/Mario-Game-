@@ -8,39 +8,45 @@ import System.Random
 displayWidth = 800;
 displayHeight = 400;
 
-generalSize     = 2
-playerHeight    = 20 * generalSize
-playerWidth     = 10 * generalSize
-playerAnimationWidth = 50 * generalSize
+generalSize           = 2
+playerHeight          = 20 * generalSize
+playerWidth           = 10 * generalSize
+playerAnimationWidth  = 50 * generalSize
 playerAnimationHeight = 50 * generalSize
-enemyHeight     = 20 * generalSize
-enemyWidth      = 10 * generalSize
-platformHeight  = 10 * generalSize
-platformWidth   = 100 * generalSize 
-floorHeight     = 50 * generalSize
-floorWidth      = 200
-flagHeight      = 60 * generalSize
-flagWidth       = 20 * generalSize
+enemyHeight           = 20 * generalSize
+enemyWidth            = 10 * generalSize
+platformHeight        = 10 * generalSize
+platformWidth         = 100 * generalSize 
+floorHeight           = 50 * generalSize
+floorWidth            = 200
+flagHeight            = 60 * generalSize
+flagWidth             = 20 * generalSize
 
 initialGameState :: StdGen -> GameState
-initialGameState gen = let (pX, g1)  = randomR (-200, 200)  gen
-                           (e1x, g2) = randomR (0, 800)     g1
-                           (e2x, g3) = randomR (800, 1600)  g2
-                           (e3x, g4) = randomR (1200, 2000) g3
-                           (p1x, g5) = randomR (-20, 50)    g4
-                           (p2x, g6) = randomR (800, 1500)  g5
-                           (p3x, g7) = randomR (800, 1500)  g6
+initialGameState gen = let (pX, g1)   = randomR (-200, 200)  gen
+                           (e1x, g2)  = randomR (0, 800)     g1
+                           (e2x, g3)  = randomR (800, 1600)  g2
+                           (e3x, g4)  = randomR (1200, 2000) g3
+                           (p1x, g5)  = randomR (-20, 50)    g4
+                           (p2x, g6)  = randomR (800, 1500)  g5
+                           (p3x, g7)  = randomR (800, 1500)  g6
+                           (e4x, g8)  = randomR (2100, 2700) g7
+                           (e5x, g9)  = randomR (3300, 3900) g8
+                           (e6x, g10) = randomR (800, 3500)  g9
+                           (p4x, g11) = randomR (1200, 2000) g10
+                           (p5x, g12) = randomR (2200, 3700) g11
+                           (p6x, _)   = randomR (2200, 3700) g12
     in
     CGameState
         { player      = createPlayer (pX, 20)
-        , enemies     = [createEnemy (e1x, 20) EnemyB, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA]
-        , platforms   = [createPlatform (p1x,20), createPlatform (p2x,10), createPlatform (p3x,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
+        , enemies     = [createEnemy (e1x, 20) EnemyB, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA, createEnemy (e4x, 20) EnemyB, createEnemy (e5x, 20) EnemyB, createEnemy (e6x, 20) EnemyA]
+        , platforms   = [createPlatform (p1x,20), createPlatform (p2x,10), createPlatform (p3x,100), createPlatform (p4x,25), createPlatform (p5x,50), createPlatform (p6x,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , time        = 0
         , picturess   = []
         , deltaTime   = 0
         , pressedKeys = []
         , paused      = False
-        , flag        = createFlag (1800, -100 + flagHeight / 2)
+        , flag        = createFlag (4000, -100 + flagHeight / 2)
         }
 
 -- Scale a image to the size of an object
