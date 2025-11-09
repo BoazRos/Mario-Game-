@@ -28,7 +28,7 @@ main = do
     playerPic     <- loadBMP "images/mario.bmp"
     tilePic       <- loadBMP "images/tile.bmp"
     enemyPic      <- loadBMP "images/gumba.bmp"
-    enemyPic2      <- loadBMP "images/gumba.bmp"
+    enemyPic2      <- loadBMP "images/paragumba.bmp"
     floorPic      <- loadBMP "images/floor.bmp"
     flagPic       <- loadBMP "images/flag.bmp"
     gen           <- newStdGen
@@ -156,6 +156,6 @@ getPicturePlatform (CPlatformNormal object@(CDataObject _ _ _ (CHitbox shape _))
 getPicturePlatform (CPlatformBreakable object _) picturess = updatePicture (getPicture "tile" picturess) (object)
  
 getPictureEnemy :: Enemy -> [PictureObject] -> Picture
-getPictureEnemy (CEnemy dataObject _ t) picturess 
+getPictureEnemy (CEnemy dataObject t _) picturess 
  | t == EnemyA = updatePicture (getPicture "enemyA" picturess) (dataObject)
  | otherwise  = updatePicture (getPicture "enemyB" picturess) (dataObject)
