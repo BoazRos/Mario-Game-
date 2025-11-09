@@ -15,22 +15,29 @@ interval = 1
 updateState :: GameState -> GameState
 updateState gs 
  |  not (checkDeath gs) = gs{
-  player      = updatePlayer (player gs) gs,
-  enemies     = updateEnemies (enemies gs) gs,
-  platforms   = updatePlatforms (platforms gs) gs,
-  portals     = updatePortals (portals gs) gs,
-  projectiles = updateProjectiles (projectiles gs) gs }
+  player      = updatePlayer      (player gs)       gs,
+  enemies     = updateEnemies     (enemies gs)      gs,
+  platforms   = updatePlatforms   (platforms gs)    gs,
+  portals     = updatePortals     (portals gs)      gs,
+  projectiles = updateProjectiles (projectiles gs)  gs,
+  flag        = updateFlag        (flag gs)         gs }
  | otherwise = initialGameState{picturess = (picturess gs)}
 
 
 --helper functions for updateState
 updatePlayer :: Player -> GameState -> Player
 updatePlayer player@(CPlayer {playerDataObject = object}) gameState
-  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = playerHit player gameState}
+  = CPlayer {playerDataObject = updateDataObject object gameState, playerLives = fst (playerHit player gameState), playerInvinTime = snd (playerHit player gameState)}
 
+-- Checks if the player is dead
 checkDeath :: GameState -> Bool
 checkDeath gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}}) =
   lives <= 0 || snd (dataObjectLocation object) < -300
+
+-- Checks if the player has hit the flag
+checkFlag :: GameState -> Bool
+checkFlag gs@(CGameState {player = CPlayer {playerLives = lives, playerDataObject = object}, flag})
+  = collisionFlag object flag
 
 updateEnemies :: [Enemy] -> GameState -> [Enemy]
 updateEnemies es gameState = filter enemyAliveCheck (map (\x -> updateEnemy (enemyBehave x gameState) gameState) es)
@@ -40,6 +47,7 @@ updateEnemy :: Enemy -> GameState -> Enemy
 updateEnemy enemy@(CEnemy {enemyDataObject = object, enemyType}) gameState
   = CEnemy {enemyDataObject = updateDataObject object gameState, enemyType, enemyLives = enemyHit enemy gameState}
 
+-- Checks if an enemy is alive
 enemyAliveCheck :: Enemy -> Bool
 enemyAliveCheck CEnemy {enemyLives = CLives l} = l > 0
 
@@ -54,14 +62,14 @@ enemyBehave enemy@(CEnemy ob@(CDataObject {dataObjectSpeed = speed}) EnemyB _) g
     where moveLeft (x,y) = (-25, y)
 
 -- check if the player has been hit by an enemy, and update their lives accordingly
-playerHit :: Player -> GameState -> Lives
-playerHit player@(CPlayer {playerDataObject = object, playerLives = lives}) gameState@(CGameState {enemies})
-  | collidedEnemies == [] = lives
-  | otherwise             = foldr f lives enemies
-  where collidedEnemies = collisionEnemies object enemies
-     -- f :: Enemy -> Lives -> Lives
-        f enemy hp | playerOuch player enemy = hp - (CLives 1)
-                   | otherwise               = hp
+-- additionaly, when hit the invinTime will be update so the player gets time where they are immune to damage
+-- if the player does not get hit, it returns the same lives and invinTime
+playerHit :: Player -> GameState -> (Lives, Time)
+playerHit player@(CPlayer {playerDataObject = object, playerLives = lives, playerInvinTime = iTime}) gameState@(CGameState {enemies, time})
+  | any ouch collidedEnemies = (lives - (CLives 1), time + 1)
+  | otherwise                = (lives, iTime)
+    where ouch e          = playerOuch player e gameState 
+          collidedEnemies = collisionEnemies object enemies
 
 -- checks if the player has been hit by a bullet, and update their lives accordingly
 playerShot :: Player -> GameState -> Lives
@@ -79,19 +87,21 @@ playerShot player@(CPlayer {playerDataObject = CDataObject {bodyHitBox = CHitbox
 enemyHit :: Enemy -> GameState -> Lives
 enemyHit enemy@(CEnemy {enemyDataObject = object, enemyType, enemyLives = lives}) gameState@(CGameState {player})
   | collidedPlayer == Nothing = lives
-  | otherwise                 = if (not (playerOuch player enemy)) then lives - (CLives 1) 
+  | otherwise                 = if (not (playerOuch player enemy gameState)) then lives - (CLives 1) 
                                 else lives
   where collidedPlayer = collisionPlayer object player
 
 -- takes a player and an enemy that have collided, and returns True if the player should take damage,
 -- and False if the enemy should take damage
-playerOuch :: Player -> Enemy -> Bool
-playerOuch player enemy = playerFeetY < (ememyHeadY - generosity)
-  where playerFeetY = snd (feetObject (playerDataObject player))
-        ememyHeadY  = snd (headObject (enemyDataObject enemy))
-        -- the generosity can be increased to make it easier for the player to jump on an enemy
-        -- and decreased to make it more difficult
-        generosity  = 0
+playerOuch :: Player -> Enemy -> GameState -> Bool
+playerOuch pl en gs 
+  | (time gs) < (playerInvinTime pl) = False
+  | otherwise                        = playerFeetY < (ememyHeadY - generosity)
+    where playerFeetY = snd (feetObject (playerDataObject pl))
+          ememyHeadY  = snd (headObject (enemyDataObject en))
+          -- the generosity can be increased to make it easier for the player to jump on an enemy
+          -- and decreased to make it more difficult
+          generosity  = 0
 
 -- Takes an object and returns the lowest point in its hitbox 
 -- (for the rectangle the x is the middle of the hitbox)
@@ -180,6 +190,10 @@ checkProjectileBlock (CProjectile object Portal) CGameState {enemies, platforms}
   = (collisionEnemies object enemies /= []) && (collisionPlatforms object platforms /= [])
 checkProjectileBlock (CProjectile object Bullet) CGameState {player, platforms}
   = (collisionPlayer object player /= Nothing) && (collisionPlatforms object platforms /= [])
+
+updateFlag :: Flag -> GameState -> Flag
+updateFlag flag@(CFlag {flagDataObject = object}) gs
+  = flag {flagDataObject = object}
 
 updateTime :: Time -> Time
 updateTime = undefined
@@ -315,7 +329,7 @@ updatePicture pic object = (Translate (fst (dataObjectLocation object)) (snd (da
 normalVector :: DataObject -> DataObject -> Point
 normalVector = undefined
 
--- Takes an object in a game state, and outputs Nothing if it does not collide with the player and the player its normal vector if it does
+-- Takes an object in a game state, and outputs Nothing if it does not collide with the player and Just the player if it does
 collisionPlayer :: DataObject -> Player -> Maybe Player
 collisionPlayer object p@(CPlayer {playerDataObject}) | objectHit object playerDataObject = Just p
                                                       | otherwise                         = Nothing
@@ -348,6 +362,10 @@ collisionProjectiles :: DataObject -> [Projectile] -> [Projectile]
 collisionProjectiles object ps = filter (hitProjectile object) ps
 -- hitProjectile :: DataObject -> Projectile -> Bool
   where hitProjectile object CProjectile {projectileDataObject} = objectHit object projectileDataObject
+
+-- Takes an object in a game state, and outputs False if it does not collide with the flag and True if it does
+collisionFlag :: DataObject -> Flag -> Bool
+collisionFlag object (CFlag {flagDataObject}) = objectHit object flagDataObject
 
 -- Takes two objects and checks if the collide
 objectHit :: DataObject -> DataObject -> Bool

@@ -33,8 +33,8 @@ floorHeight = 50 * generalSize
 initialGameState :: GameState
 initialGameState = 
     CGameState
-        { player      = createPlayer (0, 50)
-        , enemies     = []--[createEnemy (-30, 50) EnemyA, createEnemy (30, 50) EnemyA]
+        { player      = createPlayer (0, 20)
+        , enemies     = [createEnemy (-60, 20) EnemyA, createEnemy (60, 20) EnemyA]
         , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
         , portals     = (Nothing, Nothing)
         , level       = Level1
@@ -74,7 +74,7 @@ createFloor point = CPlatformNormal
 
 createPlayer :: Point -> Player
 createPlayer point = CPlayer (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-playerWidth / 2, -playerHeight / 2)) 
-  (vectorAdd point (playerWidth/ 2, playerHeight / 2))) Physical)) 3 0
+  (vectorAdd point (playerWidth/ 2, playerHeight / 2))) Physical)) 2 0
 
 createEnemy :: Point -> EnemyType -> Enemy
 createEnemy point t = CEnemy (CDataObject point (0, 0) 20 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
