@@ -47,7 +47,7 @@ main = do
            ]
 
     let initialGS = initialGameState{picturess = pictures}
-    play _display _color 10 initialGS screen eventHandler updater
+    play _display _color 30 initialGS screen eventHandler updater
 
 eventHandler :: Event -> GameState -> GameState
 eventHandler (EventKey (Char c) Down _ _) gs =

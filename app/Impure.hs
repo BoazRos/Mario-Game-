@@ -76,7 +76,7 @@ createPlayer point = CPlayer (CDataObject point (0, 0) 1 (CHitbox (Rectangle (ve
   (vectorAdd point (playerWidth/ 2, playerHeight / 2))) Physical)) 3 0
 
 createEnemy :: Point -> EnemyType -> Enemy
-createEnemy point t = CEnemy (CDataObject point (0, 0) 10 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
+createEnemy point t = CEnemy (CDataObject point (0, 0) 0.2 (CHitbox (Rectangle (vectorAdd point (-enemyWidth / 2, -enemyHeight / 2)) 
   (vectorAdd point (enemyWidth / 2, enemyHeight/ 2))) Physical)) t 3
 
 createBigFloor :: Point -> [Platform]

@@ -14,7 +14,7 @@ interval = 1
 
 updateState :: GameState -> GameState
 updateState gs 
- | checkDeath gs = gs{
+ |  not (checkDeath gs) = gs{
   player      = updatePlayer (player gs) gs,
   enemies     = updateEnemies (enemies gs) gs,
   platforms   = updatePlatforms (platforms gs) gs,
@@ -226,7 +226,7 @@ blocks platform object | verticalBlock platform object = if rightBlock platform 
                                                                                        else object {dataObjectSpeed = (xSpeed, max 0 ySpeed)}
   where (xSpeed, ySpeed) = dataObjectSpeed object
 
-delta = 3
+delta = 10
 -- Returns True if the platfrom blocks the object's vertical movement
 verticalBlock :: Platform -> DataObject -> Bool
 -- normal platform, object with circular hitbox
