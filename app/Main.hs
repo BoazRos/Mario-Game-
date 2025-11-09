@@ -33,11 +33,11 @@ main = do
     gen           <- newStdGen
 
     let pictures = [ CPictureObject { picture = backgroundPic, name = "background" }
-           , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject (createPlayer (0, 0))), name = "player" }
-           , CPictureObject { picture = scaleToObject (tilePic) (platformNoDataObject (createPlatform (0, 0))), name = "tile" }
-           , CPictureObject { picture = scaleToObject (floorPic) (platformNoDataObject (createFloor (0, 0))), name = "floor" }
-           , CPictureObject { picture = scaleToObject (enemyPic) (enemyDataObject (createEnemy (0, 0) EnemyA)), name = "enemy" }
-           , CPictureObject { picture = scaleToObject (flagPic) (flagDataObject (createFlag (0, 0))), name = "flag"}
+           , CPictureObject { picture = scaleToObject (playerPic) (playerDataObject     (createPlayer   (0, 0))),         name = "player" }
+           , CPictureObject { picture = scaleToObject (tilePic)   (platformNoDataObject (createPlatform (0, 0))),         name = "tile" }
+           , CPictureObject { picture = scaleToObject (floorPic)  (platformNoDataObject (createFloor    (0, 0))),         name = "floor" }
+           , CPictureObject { picture = scaleToObject (enemyPic)  (enemyDataObject      (createEnemy    (0, 0) EnemyA)),  name = "enemy" }
+           , CPictureObject { picture = scaleToObject (flagPic)   (flagDataObject       (createFlag     (0, 0))),         name = "flag"}
            ]
 
     writeFile "enjoy.txt" _begintext 
@@ -55,13 +55,16 @@ winOverlay CGameState{flag = CFlag{reached = r}}
  | otherwise = []
 
 eventHandler :: Event -> GameState -> GameState
-eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs = gs {paused = not (paused gs)}
-eventHandler (EventKey (Char 'r') Down _ _) gs = (initialGameState gen){picturess = (picturess gs)}
-eventHandler (EventKey (Char c) Down _ _) gs =
-  gs { pressedKeys = c : pressedKeys gs }
-eventHandler (EventKey (Char c) Up _ _) gs =
-  gs { pressedKeys = filter (/= c) (pressedKeys gs) }
-eventHandler _ gs = gs
+eventHandler (EventKey (SpecialKey KeySpace) Down _ _) gs
+  = gs {paused = not (paused gs)}
+eventHandler (EventKey (Char 'r') Down _ _) gs 
+  = (initialGameState gen){picturess = (picturess gs)}
+eventHandler (EventKey (Char c) Down _ _) gs
+  = gs { pressedKeys = c : pressedKeys gs }
+eventHandler (EventKey (Char c) Up _ _) gs
+ = gs { pressedKeys = filter (/= c) (pressedKeys gs) }
+eventHandler _ gs 
+  = gs
 
 updater :: Float -> GameState -> GameState
 updater dt gs@CGameState{flag = CFlag{reached = r}}
@@ -81,9 +84,9 @@ updateSpeedChar gs@(CGameState { player }) c =
        _   -> gs
   where
     applySpeed delta =
-      let p = player
-          pdo = playerDataObject p
-          newPDO = pdo { dataObjectSpeed = Impure.vectorAdd (dataObjectSpeed pdo) delta }
+      let p         = player
+          pdo       = playerDataObject p
+          newPDO    = pdo { dataObjectSpeed = Impure.vectorAdd (dataObjectSpeed pdo) delta }
           newPlayer = p { playerDataObject = newPDO }
       in gs { player = newPlayer }
 

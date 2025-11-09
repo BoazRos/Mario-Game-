@@ -8,33 +8,17 @@ import System.Random
 displayWidth = 800;
 displayHeight = 400;
 
-generalSize = 2
-playerHeight = 20 * generalSize
-playerWidth = 10 * generalSize 
-enemyHeight = 20 * generalSize
-enemyWidth = 10 * generalSize
-platformHeight = 10 * generalSize
-platformWidth = 100 * generalSize 
-floorHeight = 50 * generalSize
-floorWidth = 200
-flagHeight = 60 * generalSize
-flagWidth = 20 * generalSize
-
--- initialGameState :: GameState
--- initialGameState = 
---     CGameState
---         { player      = createPlayer (0, 20)
---         , enemies     = [createEnemy (-60, 20) EnemyA, createEnemy (60, 20) EnemyA]
---         , platforms   = [] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
---         , portals     = (Nothing, Nothing)
---         , level       = Level1
---         , projectiles = []
---         , time        = 0
---         , picturess   = []
---         , deltaTime   = 0
---         , pressedKeys = []
---         , paused = False
---         }
+generalSize     = 2
+playerHeight    = 20 * generalSize
+playerWidth     = 10 * generalSize 
+enemyHeight     = 20 * generalSize
+enemyWidth      = 10 * generalSize
+platformHeight  = 10 * generalSize
+platformWidth   = 100 * generalSize 
+floorHeight     = 50 * generalSize
+floorWidth      = 200
+flagHeight      = 60 * generalSize
+flagWidth       = 20 * generalSize
 
 initialGameState :: StdGen -> GameState
 initialGameState gen = let (pX, g1)  = randomR (-200, 200)  gen
@@ -49,9 +33,6 @@ initialGameState gen = let (pX, g1)  = randomR (-200, 200)  gen
         { player      = createPlayer (pX, 20)
         , enemies     = [createEnemy (e1x, 20) EnemyA, createEnemy (e2x, 20) EnemyA, createEnemy (e3x, 20) EnemyA]
         , platforms   = [createPlatform (p1x,20), createPlatform (p2x,10), createPlatform (p3x,100)] ++ createBigFloor (0, -150) ++ createBigFloor (0, -250)
-        , portals     = (Nothing, Nothing)
-        , level       = Level1
-        , projectiles = []
         , time        = 0
         , picturess   = []
         , deltaTime   = 0
